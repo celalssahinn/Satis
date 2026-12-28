@@ -1,0 +1,619 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b6e75"><link rel="icon" href="icon-192.png">
+<style>body{margin:0;font-size:15px}[hidden]{display:none!important}</style></head><body>
+<script src="shim.js"></script>
+<title>Yedek Okuyucu</title>
+<meta name="claude:search" content="SQL Server .bak yedeğindeki tabloları telefonda açıp arayan okuyucu. Dosya cihazda işlenir.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#f6f8f8;--fg:#152022;--line:#cfd9da;--card:#fff;--accent:#0b6e75}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101718;--fg:#e6eeee;--line:#2c3b3d;--card:#172123;--accent:#5fc4cb;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101718;--fg:#e6eeee;--line:#2c3b3d;--card:#172123;--accent:#5fc4cb;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:22px;margin:0 0 8px;color:var(--accent)}
+input,select,button{font:inherit;font-size:16px;padding:10px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;box-sizing:border-box;max-width:100%}
+select,input{width:100%;margin-bottom:8px}
+.w{overflow:auto;max-height:65vh;border:1px solid var(--line);background:var(--card);margin-bottom:8px}
+table{border-collapse:collapse;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+th{position:sticky;top:0;background:var(--card);color:var(--accent)}
+details{margin-bottom:8px}summary{padding:10px 0;color:var(--accent)}
+#cols{max-height:30vh;overflow:auto}#cols label{display:block;padding:6px 0}#cols input{width:auto;margin:0 8px 0 0}
+h2{font-size:18px}.btn{display:inline-block;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.item{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.item b{grid-column:1/-1;font-weight:600}.item input{margin:0;min-width:0;width:100%}#total{font-size:26px;font-weight:700}
+#hits button{display:block;width:100%;text-align:left;margin-bottom:4px}#strip{display:flex;align-items:center;height:110px;margin:8px 0;overflow:hidden;border-radius:8px}#reader{flex:none;width:100%}
+.big{width:100%;font-size:20px;padding:16px;background:var(--accent);color:var(--bg);border:0;font-weight:700}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ask:not([hidden])+.pay{display:none}#new input{margin-bottom:8px}
+nav{margin-bottom:12px}[aria-pressed=true]{background:var(--accent);color:var(--bg);font-weight:700}
+#summary{font-weight:700;white-space:pre-line}#list details{border-bottom:1px solid var(--line)}
+h1{display:none}button{min-height:44px}
+.screen{background:var(--card);border:2px solid var(--accent);border-radius:8px;padding:8px 12px;display:grid;margin-bottom:8px}
+.screen span{font-size:12px}#total{font-size:48px;font-weight:700;text-align:right;line-height:1.1;font-variant-numeric:tabular-nums;margin:0}
+.row{display:flex;gap:8px}.row .main{flex:1;font-weight:700;background:var(--accent);color:var(--bg)}#manual input{margin:8px 0 0}
+.line{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 3.5em 4.5em 5em;gap:6px;width:100%;text-align:right;padding:10px 6px;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:14px;font-variant-numeric:tabular-nums}
+.line span:first-child{text-align:left}.head{background:var(--accent);color:var(--bg);font-weight:700;font-size:12px}
+.line.on{outline:2px solid var(--accent);outline-offset:-2px}.line.back{color:#d9534f}
+.four{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.red{color:#d9534f;font-weight:700}
+.title{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px}
+#quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#quick p{grid-column:1/-1}
+#quick button{min-height:64px;padding:6px;font-size:13px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;overflow-wrap:anywhere}
+.dock{position:sticky;bottom:0;background:var(--bg);padding-block:8px;border-top:1px solid var(--line);margin-top:12px}
+#bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.big.plain{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+nav.pay{grid-template-columns:1fr 1fr 1fr}.wide{display:block;width:100%;text-align:left;margin-bottom:6px}#fnew input{margin-bottom:8px}
+#holds button{display:block;width:100%;margin-bottom:6px}#field{margin-bottom:8px}
+</style>
+<h1>Satış</h1>
+<nav class="pay"><button id="tabpos" aria-pressed="true">Satış</button><button id="tabhist" aria-pressed="false">Satışlar</button><button id="tabset" aria-pressed="false">Ayarlar</button></nav>
+<section id="set" hidden>
+<div class="title"><b>Hızlı tuş ekle</b></div>
+<input id="fsearch" placeholder="Ürün adı veya barkod ara" autocomplete="off">
+<div id="fhits"></div>
+<details><summary>Barkodsuz ürün için tuş</summary>
+<form id="fnew"><input id="fname" placeholder="Ürün adı (ör. Ekmek)" required><input id="fprice" placeholder="Fiyat" inputmode="decimal" required><button>Tuşu ekle</button></form></details>
+<p id="smsg" role="status"></p>
+<div class="title"><b>Tuş sil</b></div>
+<div id="favlist"></div>
+</section>
+<section id="hist" hidden>
+<select id="range" aria-label="Dönem"><option value="day">Bugün</option><option value="all">Tüm satışlar</option></select>
+<p id="summary"></p><button id="report">Satışları indir</button><p id="rmsg" role="status"></p><div id="list"></div>
+</section>
+<section id="pos">
+<div class="screen"><span id="mode">PEŞİN SATIŞ</span><output id="total">0,00</output><span id="info"></span></div>
+<div class="row"><button id="cam" class="main">Barkod okut</button><button id="torch" hidden>Işık</button></div>
+<div id="strip" hidden><div id="reader"></div></div>
+<form id="manual"><input id="code" placeholder="Barkod veya ürün adı" autocomplete="off"></form>
+<div id="hits"></div>
+<p id="msg" role="status"></p>
+<form id="new" hidden><p id="newcode"></p><input id="newname" placeholder="Ürün adı" required><input id="newprice" placeholder="Fiyat" inputmode="decimal" required><button>Kaydet ve ekle</button></form>
+<div class="line head"><span>Ürün</span><span>Miktar</span><span>Fiyat</span><span>Toplam</span></div>
+<div id="cart"></div>
+<div id="edit" hidden>
+<div class="four"><button id="minus">−1</button><button id="plus">+1</button><button id="del" class="red">Satır sil</button><button id="fav">Hızlı tuş yap</button></div>
+<label>Miktar <input id="eqty" inputmode="decimal"></label><label>Birim fiyat <input id="eprice" inputmode="decimal"></label>
+</div>
+<div class="title"><b>Hızlı ürünler</b></div>
+<div id="quick"></div>
+<details><summary>Barkod fotoğrafı</summary><label class="btn">Fotoğraf çek<input type="file" id="shot" accept="image/*" capture="environment" hidden></label></details>
+<div class="dock">
+<div id="ask" hidden><p id="asktext"></p><input id="field" hidden><div class="pay"><button id="yes" class="big">Onayla</button><button id="no" class="big plain">Vazgeç</button></div></div>
+<div id="holds" hidden></div>
+<div id="more" hidden class="four">
+<button data-op="veresiye">Veresiye</button><button data-op="parcali">Parçalı ödeme</button><button data-op="iade">Ürün iade</button><button data-op="iskonto">İskonto</button>
+<button data-op="beklet">Beklet</button><button data-op="bekleyen">Bekleyenler</button><button id="cancel" class="red">Satışı temizle</button>
+</div>
+<div id="bar"><button data-op="Nakit" class="big">Nakit</button><button data-op="Kart" class="big">Kart</button><button id="open" class="big plain" aria-expanded="false">Diğer</button></div>
+</div>
+</section>
+<details id="dbbox"><summary>Veritabanını yükle veya değiştir</summary>
+
+<p>.bak veya .rar dosyasını seç. Dosya telefonundan dışarı gönderilmez.</p>
+<input type="file" id="f">
+<p id="s" role="status">Henüz dosya seçilmedi.</p>
+<div id="v" hidden>
+<label>Satış fiyatı sütunu <select id="price"></select></label>
+<select id="t" aria-label="Tablo"></select>
+<input id="q" placeholder="Tabloda ara">
+<details id="x"><summary>Excel dosyası olarak indir</summary><p>Barkod, ad ve fiyat sütunlarını işaretle.</p><div id="cols"></div><button id="d">İndir</button><p id="m" role="status"></p></details>
+<div class="w"><table id="g"></table></div>
+<button id="p">‹ Önceki</button> <button id="n">Sonraki ›</button>
+</div>
+</details>
+<script>
+const u16=new TextDecoder('utf-16le'), ansi=new TextDecoder('windows-1254');
+function scan(buf){
+  const d=new DataView(buf), pages=new Map();
+  for(let p=0;p+8192<=buf.byteLength;p+=2){
+    if(d.getUint8(p)!==1||d.getUint8(p+1)!==1)continue;
+    const slots=d.getUint16(p+22,true), free=d.getUint16(p+30,true);
+    if(!slots||slots>800||free<96||free>8192)continue;
+    const first=d.getUint16(p+8190,true);
+    if(first&&(first<96||first>=8192-slots*2))continue;
+    const key=((BigInt(d.getUint16(p+6,true))<<48n)|(BigInt(d.getUint32(p+24,true))<<16n)).toString();
+    if(!pages.has(key))pages.set(key,new Map());
+    pages.get(key).set(d.getUint16(p+36,true)+':'+d.getUint32(p+32,true),p);
+    p+=8192-2;
+  }
+  return pages;
+}
+function records(buf,offsets){
+  const d=new DataView(buf), out=[];
+  for(const p of offsets){
+    const slots=d.getUint16(p+22,true);
+    for(let i=0;i<slots;i++){
+      const off=d.getUint16(p+8190-2*i,true);
+      if(off<96||off>8180)continue;
+      const r=p+off, st=d.getUint8(r), type=(st>>1)&7;
+      if(type>1)continue;
+      const fe=d.getUint16(r+2,true);
+      if(fe<4||off+fe+2>8192)continue;
+      const n=d.getUint16(r+fe,true), nb=(st&16)?Math.ceil(n/8):0;
+      let q=r+fe+2+nb; const vars=[];
+      if(st&32&&q+2<=p+8192){
+        const vc=d.getUint16(q,true); q+=2;
+        if(q+vc*2<=p+8192){
+          let start=q+vc*2-r;
+          for(let j=0;j<vc;j++){
+            const raw=d.getUint16(q+2*j,true), end=raw&0x7fff;
+            if(end<start||off+end>8192)break;
+            vars.push({at:r+start,len:end-start,lob:raw>0x7fff});
+            start=end;
+          }
+        }
+      }
+      out.push({r,fe,n,vars,nulls:(st&16)?r+fe+2:0});
+    }
+  }
+  return out;
+}
+const SIZE={48:1,52:2,56:4,127:8,58:4,61:8,40:3,59:4,62:8,122:4,60:8,36:16};
+const VAR=new Set([167,231,165,241,35,99,34]);
+function le(d,at,len){let v=0n;for(let i=len-1;i>=0;i--)v=(v<<8n)|BigInt(d.getUint8(at+i));return v}
+function dec(v,scale){const neg=v<0n;let s=(neg?-v:v).toString().padStart(scale+1,'0');if(scale)s=s.slice(0,-scale)+'.'+s.slice(-scale);return(neg?'-':'')+s}
+const day=(base,n)=>new Date(base+n*864e5).toISOString().slice(0,10);
+const hms=sec=>new Date(sec*1000).toISOString().slice(11,19);
+const timeLen=s=>s<=2?3:s<=4?4:5;
+function width(c){
+  if(SIZE[c.type])return SIZE[c.type];
+  if(c.type===106||c.type===108)return c.prec<=9?5:c.prec<=19?9:c.prec<=28?13:17;
+  if(c.type===41)return timeLen(c.scale);
+  if(c.type===42)return timeLen(c.scale)+3;
+  if(c.type===43)return timeLen(c.scale)+5;
+  return c.len;
+}
+function fixed(d,buf,at,len,c){
+  const y1=Date.parse('0001-01-01T00:00:00Z');
+  switch(c.type){
+    case 48:return d.getUint8(at);
+    case 52:return d.getInt16(at,true);
+    case 56:return d.getInt32(at,true);
+    case 127:return d.getBigInt64(at,true).toString();
+    case 59:return +d.getFloat32(at,true).toFixed(4);
+    case 62:return +d.getFloat64(at,true).toFixed(4);
+    case 122:return dec(BigInt(d.getInt32(at,true)),4);
+    case 60:return dec(d.getBigInt64(at,true),4);
+    case 61:return day(Date.UTC(1900,0,1),d.getInt32(at+4,true))+' '+hms(d.getUint32(at,true)/300);
+    case 58:return day(Date.UTC(1900,0,1),d.getUint16(at+2,true))+' '+hms(d.getUint16(at,true)*60);
+    case 40:return day(y1,Number(le(d,at,3)));
+    case 41:return hms(Number(le(d,at,len))/10**c.scale);
+    case 42:case 43:{const t=timeLen(c.scale);return day(y1,Number(le(d,at+t,3)))+' '+hms(Number(le(d,at,t))/10**c.scale)+(c.type===43?' UTC':'')}
+    case 106:case 108:{const v=le(d,at+1,len-1);return dec(d.getUint8(at)?v:-v,c.scale)}
+    case 175:return ansi.decode(new Uint8Array(buf,at,len)).trimEnd();
+    case 239:return u16.decode(new Uint8Array(buf,at,len)).trimEnd();
+    case 36:{const h=[...new Uint8Array(buf,at,16)].map(b=>b.toString(16).padStart(2,'0'));const j=a=>a.map(i=>h[i]).join('');return[j([3,2,1,0]),j([5,4]),j([7,6]),j([8,9]),j([10,11,12,13,14,15])].join('-')}
+    default:return '0x'+[...new Uint8Array(buf,at,Math.min(len,24))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+}
+function decode(buf,rec,cols,layout){
+  const d=new DataView(buf); let off=4,vi=0,bitAt=0,bit=8;
+  return cols.map(c=>{
+    const L=layout&&layout.get(c.id);
+    const i=(L&&L.nul?L.nul:c.id)-1;
+    const isNull=i>=rec.n||(rec.nulls&&(d.getUint8(rec.nulls+(i>>3))>>(i&7))&1);
+    if(VAR.has(c.type)){
+      const v=rec.vars[L&&L.off<0?-L.off-1:vi++];
+      if(isNull)return null;
+      if(!v)return '';
+      if(v.lob||[35,99,34].includes(c.type))return '(büyük veri)';
+      const b=new Uint8Array(buf,v.at,v.len);
+      if(c.type===231||c.type===241)return u16.decode(b);
+      if(c.type===167)return ansi.decode(b);
+      return '(ikili veri)';
+    }
+    if(c.type===104){
+      if(L&&L.off>0)return isNull||L.off>=rec.fe?null:(d.getUint8(rec.r+L.off)>>L.bit)&1;
+      if(bit===8){bitAt=off++;bit=0}
+      const k=bit++;
+      return isNull||bitAt>=rec.fe?null:(d.getUint8(rec.r+bitAt)>>k)&1;
+    }
+    const w=width(c),at=L&&L.off>0?L.off:off; off+=w;
+    if(isNull||at+w>rec.fe)return null;
+    try{return fixed(d,buf,rec.r+at,w,c)}catch(e){return '?'}
+  });
+}
+let stats={};
+function catalog(buf){
+  const pages=scan(buf), d=new DataView(buf);
+  const sys=id=>records(buf,[0n,1n,256n].flatMap(x=>[...(pages.get(((x<<48n)|(BigInt(id)<<16n)).toString())||new Map()).values()]));
+  const name=r=>r.vars[0]?u16.decode(new Uint8Array(buf,r.vars[0].at,r.vars[0].len)):'';
+  const I=(r,o)=>d.getInt32(r.r+o,true), B=(r,o)=>d.getBigInt64(r.r+o,true).toString();
+  const tables=new Map();
+  for(const r of sys(34))if(r.fe>=19&&d.getUint8(r.r+17)===85&&d.getUint8(r.r+18)===32)
+    tables.set(I(r,4),{name:name(r),cols:new Map(),pages:new Map()});
+  for(const r of sys(41)){
+    const t=r.fe>=23&&tables.get(I(r,4));
+    if(t)t.cols.set(I(r,10),{id:I(r,10),name:name(r),type:d.getUint8(r.r+14),len:d.getInt16(r.r+19,true),prec:d.getUint8(r.r+21),scale:d.getUint8(r.r+22)});
+  }
+  const sets=new Map();
+  for(const r of sys(5))if(r.fe>=21&&I(r,17)<=1)sets.set(B(r,4),I(r,13));
+  const layouts=new Map();
+  for(const r of sys(3)){
+    if(r.fe<54)continue;
+    const k=B(r,4);
+    if(!layouts.has(k))layouts.set(k,new Map());
+    layouts.get(k).set(I(r,12),{off:d.getInt16(r.r+44,true),nul:d.getUint16(r.r+48,true),bit:d.getUint8(r.r+52)&7});
+  }
+  for(const r of sys(7)){
+    if(r.fe<21||d.getUint8(r.r+12)!==1)continue;
+    const t=tables.get(sets.get(B(r,13))), p=pages.get(B(r,4));
+    if(t&&p){t.layout=t.layout||layouts.get(B(r,13));for(const [k,v] of p)t.pages.set(k,v)}
+  }
+  stats={sayfa:[...pages.values()].reduce((a,m)=>a+m.size,0),tablo:tables.size,sutunlu:[...tables.values()].filter(t=>t.cols.size).length,set:sets.size};
+  return [...tables.values()].filter(t=>t.cols.size).map(t=>({name:t.name,cols:[...t.cols.values()].sort((a,b)=>a.id-b.id),pages:[...t.pages.values()],layout:t.layout})).sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+}
+const NUM=new Set([59,62,60,122,106,108]);
+function csv(cols,rows,pick){
+  const cell=(v,c)=>{
+    if(v===null)return '';
+    let t=String(v);
+    if(NUM.has(c.type))t=t.replace('.',',');
+    else if(/^\d{8,}$/.test(t))t='="'+t+'"';
+    else if(!/^-?\d+$/.test(t)&&/^[=+\-@\t\r]/.test(t))t="'"+t;
+    return '"'+t.replace(/"/g,'""')+'"';
+  };
+  return '\ufeff'+[pick.map(i=>cell(cols[i].name,{})).join(';'),...rows.map(r=>pick.map(i=>cell(r[i],cols[i])).join(';'))].join('\r\n');
+}
+const isStok=t=>t.name.toUpperCase().replace(/İ/g,'I')==='STOKKARTI';
+const RAR='https://cdn.jsdelivr.net/npm/node-unrar-js@2.0.2/';
+let rarLib=null;
+async function unrar(data){
+  if(!rarLib){
+    const lib=await import(RAR+'+esm');
+    let res=await fetch(RAR+'esm/js/unrar.wasm');
+    if(!res.ok)res=await fetch(RAR+'dist/js/unrar.wasm');
+    if(!res.ok)throw new Error('wasm');
+    rarLib={make:lib.createExtractorFromData,wasm:await res.arrayBuffer()};
+  }
+  const run=async password=>{
+    const x=await rarLib.make({data,wasmBinary:rarLib.wasm,password});
+    const names=[...x.getFileList().fileHeaders].filter(h=>/\.bak$/i.test(h.name)).map(h=>h.name);
+    if(!names.length)throw new Error('yok');
+    const files=[...x.extract({files:[names[names.length-1]]}).files];
+    return files[0].extraction;
+  };
+  try{return await run()}
+  catch(e){
+    if(!/PASSWORD/.test(e.reason||e.message))throw e;
+    const p=prompt('Rar şifresi');
+    if(!p)throw e;
+    return await run(p);
+  }
+}
+if(typeof document!=='undefined'){
+  const $=id=>document.getElementById(id); let buf,tables=[],rows=[],page=0,shown=[];
+  let downloads=null;
+  const ready=window.claude?.use?window.claude.use('downloads').then(x=>downloads=x,()=>{}):Promise.resolve();
+  const draw=()=>{
+    const t=tables[$('t').value], q=$('q').value.toLocaleLowerCase('tr');
+    const list=q?rows.filter(r=>r.some(c=>c!==null&&String(c).toLocaleLowerCase('tr').includes(q))):rows;
+    shown=list;
+    const max=Math.max(0,Math.ceil(list.length/50)-1); page=Math.min(Math.max(0,page),max);
+    const g=$('g'); g.textContent='';
+    const h=g.insertRow();
+    let pick=[...document.querySelectorAll('#cols input:checked')].map(k=>+k.value);
+    if(!pick.length)pick=t.cols.map((c,i)=>i);
+    for(const i of pick){const th=document.createElement('th');th.textContent=t.cols[i].name;h.appendChild(th)}
+    for(const r of list.slice(page*50,page*50+50)){
+      const tr=g.insertRow();
+      for(const c of pick.map(i=>r[i])){const td=tr.insertCell();td.textContent=c===null?'NULL':c;td.onclick=()=>{td.style.whiteSpace='normal'}}
+    }
+    $('s').textContent=list.length+' kayıt, sayfa '+(page+1)+'/'+(max+1);
+  };
+  const open=()=>{
+    const t=tables[$('t').value];
+    rows=records(buf,t.pages).map(r=>decode(buf,r,t.cols,t.layout)); page=0; $('q').value='';
+    const box=$('cols'); box.textContent=''; $('m').textContent='';
+    t.cols.forEach((c,i)=>{
+      const l=document.createElement('label'), k=document.createElement('input');
+      k.type='checkbox'; k.value=i;
+      k.checked=isStok(t)?['stokadi','barkodu','f4fiyat'].includes(c.name.toLowerCase()):/barkod|barcode|fiyat|price|^ad[ıi]?$|stok_?ad|[uü]r[uü]n_?ad|name/i.test(c.name);
+      l.append(k,c.name); box.appendChild(l);
+      k.onchange=draw;
+    });
+    draw();
+  };
+  $('f').onchange=async e=>{
+    const file=e.target.files[0]; if(!file)return;
+    $('v').hidden=true; $('s').textContent='Okunuyor, biraz bekle…';
+    try{
+      buf=await file.arrayBuffer();
+      if(ansi.decode(new Uint8Array(buf,0,Math.min(4,buf.byteLength)))==='Rar!'){
+        $('s').textContent='Rar açılıyor, biraz bekle…';
+        let out;
+        try{out=await unrar(buf)}
+        catch(e){throw new Error(e.message==='yok'?'Rar içinde .bak dosyası yok.':/PASSWORD/.test(e.reason||e.message)?'Rar şifresi eksik ya da yanlış.':'Bu ekranda rar açılamadı. Kurulu uygulamayı internet açıkken dene ya da rar’ı telefonda çıkarıp .bak dosyasını seç.')}
+        buf=out.slice().buffer;
+      }
+      const head=ansi.decode(new Uint8Array(buf,0,Math.min(8,buf.byteLength)));
+      if(head.startsWith('MSSQLBAK'))throw new Error('Bu yedek sıkıştırılmış. Burada okunamaz.');
+      if(!head.startsWith('TAPE'))throw new Error('Bu dosya SQL Server yedeğine benzemiyor (zip ise önce aç).');
+      await new Promise(r=>setTimeout(r,30));
+      tables=catalog(buf);
+      if(!tables.length)throw new Error('Tablo bulunamadı. Yedek şifreli olabilir ya da bu okuyucu yapısını çözemedi. Teşhis: '+JSON.stringify(stats));
+      $('t').textContent='';
+      tables.forEach((t,i)=>$('t').add(new Option(t.name,i)));
+      $('v').hidden=false;
+      const stok=tables.findIndex(isStok); if(stok>=0)$('t').value=stok;
+      if(stok>=0){
+        const t=tables[stok], all=records(buf,t.pages).map(r=>decode(buf,r,t.cols,t.layout));
+        const ix=n=>t.cols.findIndex(c=>c.name.toLowerCase()===n);
+        const sel=$('price'); sel.textContent='';
+        t.cols.forEach((c,i)=>{if(/fiyat/i.test(c.name))sel.add(new Option(c.name,i))});
+        if(ix('f4fiyat')>=0)sel.value=ix('f4fiyat');
+        const send=()=>window.loadProducts(all.map(r=>[String(r[ix('barkodu')]??'').trim(),String(r[ix('stokadi')]??'').trim(),Number(r[+sel.value])||0]));
+        sel.onchange=send; send();
+      }
+      open();
+    }catch(err){$('s').textContent=err.message}
+  };
+  $('d').onclick=async()=>{
+    const pick=[...document.querySelectorAll('#cols input:checked')].map(k=>+k.value);
+    if(!pick.length){$('m').textContent='Önce en az bir sütun işaretle.';return}
+    await ready;
+    if(!downloads){$('m').textContent='Bu ekranda indirme kullanılamıyor. Sayfayı Claude uygulamasında ya da claude.ai’de aç.';return}
+    try{
+      await downloads.save({filename:'urunler.csv',data:csv(tables[$('t').value].cols,shown,pick)});
+      $('m').textContent=shown.length+' kayıt hazırlandı.';
+    }catch(e){$('m').textContent=e.code==='host_unavailable'?'Bu uygulama dosya kaydedemiyor. Sayfayı telefonunun tarayıcısında claude.ai üzerinden aç.':'İndirilemedi: '+(e.message||e.code)}
+  };
+  $('t').onchange=open;
+  $('q').oninput=()=>{page=0;draw()};
+  $('p').onclick=()=>{page--;draw()};
+  $('n').onclick=()=>{page++;draw()};
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){say('Telefona kaydedilemedi.');return false}};
+const say=t=>$('msg').textContent=t;
+const fmt=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const tl=n=>fmt(n)+' TL';
+const num=v=>Number(String(v).trim().replace(',','.')||NaN);
+const round=n=>Math.round(n*100)/100;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('pos',1);
+  o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=()=>no(o.error);
+  o.onsuccess=()=>{const t=o.result.transaction('k',mode),r=fn(t.objectStore('k'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)}});
+let added=new Map(get('added',[])), products=new Map(), cart=get('cart',[]), sales=get('sales',[]), prices=new Map(get('prices',[]));
+let favs=get('favs',[]), holds=get('holds',[]), disc=get('disc',0), sel=-1, returning=false, pending=null;
+const save=()=>idb('readwrite',st=>st.put([...products],'products')).catch(()=>say('Ürünler telefona kaydedilemedi. Sayfa kapanınca tekrar yüklemen gerekir.'));
+const count=()=>{$('info').textContent=products.size?products.size+' ürün kayıtlı':'Önce Ayarlar’dan veritabanını yükle';if(!products.size)$('dbbox').open=true};
+const norm=c=>c.replace(/\D/g,'').replace(/^0+/,'');
+const find=code=>{
+  if(products.has(code))return code;
+  const n=norm(code); if(!n||/[a-z]/i.test(code))return null;
+  for(const k of products.keys())if(norm(k)===n)return k;
+  return null;
+};
+const priceOf=c=>prices.get(c)??products.get(c)?.[1]??0;
+(async()=>{
+  try{const list=await idb('readonly',st=>st.get('products'))||get('products',[]);if(!products.size)products=new Map([...list,...added])}
+  catch(e){if(!products.size)products=new Map([...get('products',[]),...added])}
+  count();quick();
+  if(!products.size)tab('set');
+})();
+window.loadProducts=list=>{
+  products=new Map();
+  for(const [b,n,f] of list)if(b&&(!products.has(b)||f>0))products.set(b,[n,f]);
+  for(const [k,v] of added)products.set(k,v);
+  save(); count(); quick(); $('dbbox').open=false;
+};
+const gross=()=>cart.reduce((a,x)=>a+x.price*x.qty,0);
+const sum=()=>round(gross()*(1-disc/100));
+function close(){$('ask').hidden=true;$('holds').hidden=true;$('more').hidden=true;$('bar').hidden=false;$('open').setAttribute('aria-expanded',false);pending=null}
+function draw(){
+  close();
+  if(!cart.length){disc=0;sel=-1}
+  const box=$('cart'); box.textContent='';
+  cart.forEach((it,i)=>{
+    const row=el('button',undefined,'line'+(i===sel?' on':'')+(it.qty<0?' back':''));
+    row.append(el('span',it.name),el('span',String(it.qty).replace('.',',')),el('span',fmt(it.price)),el('span',fmt(it.price*it.qty)));
+    row.onclick=()=>{sel=sel===i?-1:i;draw()};
+    box.appendChild(row);
+  });
+  if(!cart.length)box.appendChild(el('p','Sepet boş. Barkod okut veya hızlı tuşa dokun.'));
+  const it=cart[sel]; $('edit').hidden=!it;
+  if(it){$('eqty').value=String(it.qty).replace('.',',');$('eprice').value=String(it.price).replace('.',',')}
+  $('total').textContent=fmt(sum());
+  $('mode').textContent=(returning?'ÜRÜN İADE':'PEŞİN SATIŞ')+(disc?' · %'+disc+' iskonto':'');
+  put('cart',cart);put('disc',disc);
+}
+let audio;
+const wake=()=>{try{audio=audio||new AudioContext();audio.resume()}catch(e){}};
+document.addEventListener('pointerdown',wake);
+function tone(freq,start,len){
+  try{wake();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+start;
+    o.type='square';o.frequency.value=freq;g.gain.value=.4;o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+len)}catch(e){}
+}
+function add(code){
+  code=code.trim();
+  const key=find(code);
+  if(!key){
+    say('Bulunamadı: '+code);
+    tone(220,0,.25);tone(180,.35,.45);try{navigator.vibrate?.([200,100,400])}catch(e){}
+    if(/^\d+$/.test(code)){$('new').hidden=false;$('new').dataset.code=code;$('newcode').textContent=code+' için yeni ürün ekle';$('newname').value='';$('newprice').value=''}
+    return;
+  }
+  $('new').hidden=true;
+  const name=products.get(key)[0], step=returning?-1:1;
+  const found=cart.find(x=>x.code===key&&(x.qty<0)===returning);
+  if(found)found.qty=round(found.qty+step); else cart.push({code:key,name,price:priceOf(key),qty:step});
+  say((returning?'İade: ':'Eklendi: ')+name); tone(1200,0,.1); sel=-1; draw();
+}
+function quick(){
+  const box=$('quick'); box.textContent='';
+  for(const c of favs){
+    const p=products.get(c); if(!p)continue;
+    const b=el('button'); b.append(el('span',p[0]),el('small',fmt(priceOf(c))));
+    b.onclick=()=>add(c);
+    box.appendChild(b);
+  }
+  if(!box.childElementCount)box.appendChild(el('p','Ayarlar’dan hızlı tuş ekle.'));
+}
+const step=n=>{const it=cart[sel];if(!it)return;const s=it.qty<0?-1:1,q=round(it.qty+n*s);if(q*s>0)it.qty=q;else{cart.splice(sel,1);sel=-1}draw()};
+$('plus').onclick=()=>step(1);
+$('minus').onclick=()=>step(-1);
+$('del').onclick=()=>{if(cart[sel]){cart.splice(sel,1);sel=-1;draw()}};
+$('fav').onclick=()=>{const it=cart[sel];if(!it)return;if(!favs.includes(it.code))favs.push(it.code);put('favs',favs);quick();say(it.name+' hızlı tuşlara eklendi.')};
+$('eqty').onchange=()=>{const it=cart[sel],v=num($('eqty').value);if(!it)return;if(Math.abs(v)>0)it.qty=Math.abs(v)*(it.qty<0?-1:1);draw()};
+$('eprice').onchange=()=>{const it=cart[sel],v=num($('eprice').value);if(!it)return;if(v>=0){it.price=v;prices.set(it.code,v);put('prices',[...prices]);quick()}draw()};
+$('new').onsubmit=e=>{
+  e.preventDefault();
+  const code=$('new').dataset.code, name=$('newname').value.trim(), price=num($('newprice').value);
+  if(!name||!(price>=0)){say('Ad ve geçerli bir fiyat yaz.');return}
+  added.set(code,[name,price]);put('added',[...added]);products.set(code,[name,price]);save();count();add(code);
+};
+$('manual').onsubmit=e=>{e.preventDefault();const v=$('code').value.trim();if(v){add(v);$('code').value='';$('hits').textContent=''}};
+$('code').oninput=()=>{
+  const q=$('code').value.trim().toLocaleLowerCase('tr'), box=$('hits'); box.textContent='';
+  if(q.length<2||/^\d+$/.test(q))return;
+  [...products].filter(([,p])=>p[0].toLocaleLowerCase('tr').includes(q)).slice(0,8).forEach(([c,p])=>{
+    const b=el('button',p[0]+' · '+tl(priceOf(c)));
+    b.onclick=()=>{add(c);$('code').value='';box.textContent=''};box.appendChild(b);
+  });
+};
+// one confirmation panel for every operation that needs a yes
+function ask(text,run,input){
+  close(); pending=run;
+  $('asktext').textContent=text; const f=$('field');
+  f.hidden=!input; f.value=''; if(input){f.placeholder=input.hint;f.inputMode=input.mode||'text'}
+  $('ask').hidden=false; $('bar').hidden=true;
+}
+$('yes').onclick=()=>{const run=pending;if(run&&run($('field').value.trim())!==false)close()};
+$('no').onclick=close;
+function finish(pay,extra={}){
+  const total=sum();
+  sales.push({time:Date.now(),pay,total,disc,items:cart,...extra});
+  if(!put('sales',sales)){sales.pop();return}
+  cart=[];returning=false;draw();say('Satış kaydedildi: '+tl(total)+' ('+pay+')');
+}
+function showHolds(){
+  close(); const box=$('holds'); box.textContent=''; box.hidden=false;
+  holds.forEach((h,i)=>{
+    const b=el('button',new Date(h.time).toLocaleTimeString('tr-TR',{timeStyle:'short'})+' · '+h.cart.length+' satır · '+tl(h.total));
+    b.onclick=()=>{if(cart.length){say('Önce mevcut satışı bitir veya beklet.');close();return}
+      cart=h.cart;disc=h.disc;holds.splice(i,1);put('holds',holds);sel=-1;draw()};
+    box.appendChild(b);
+  });
+  if(!holds.length)box.appendChild(el('p','Bekleyen satış yok.'));
+  const c=el('button','Kapat');c.onclick=close;box.appendChild(c);
+}
+const ops={
+  iade:()=>{close();returning=!returning;say(returning?'İade modu açık. İade edilen ürünü okut.':'İade modu kapandı.');draw()},
+  bekleyen:showHolds,
+  beklet:()=>{if(!cart.length)return;holds.push({time:Date.now(),cart,disc,total:sum()});if(!put('holds',holds)){holds.pop();return}cart=[];returning=false;draw();say('Satış bekletildi.')},
+  iskonto:()=>{if(cart.length)ask('İskonto yüzdesi yaz (0 ile 100 arası).',v=>{const n=num(v);if(!(n>=0&&n<=100)){say('0 ile 100 arasında bir sayı yaz.');return false}disc=n;draw()},{hint:'%',mode:'decimal'})},
+  Nakit:()=>{if(cart.length)ask(tl(sum())+' nakit satış onaylansın mı?',()=>finish('Nakit'))},
+  Kart:()=>{if(cart.length)ask(tl(sum())+' kart satış onaylansın mı?',()=>finish('Kart'))},
+  veresiye:()=>{if(cart.length)ask(tl(sum())+' veresiye yazılsın mı?',v=>{if(!v){say('Müşteri adı yaz.');return false}finish('Veresiye',{customer:v})},{hint:'Müşteri adı'})},
+  parcali:()=>{if(cart.length&&sum()>0)ask(tl(sum())+': nakit alınan tutarı yaz, kalanı karta yazılır.',v=>{const n=num(v),t=sum();if(!(n>0&&n<t)){say('0 ile toplam arasında bir tutar yaz.');return false}finish('Parçalı',{cash:n,card:round(t-n)})},{hint:'Nakit tutar',mode:'decimal'})}
+};
+document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>ops[b.dataset.op]());
+$('open').onclick=()=>{const show=$('more').hidden;close();$('more').hidden=!show;$('open').setAttribute('aria-expanded',show)};
+$('cancel').onclick=()=>{
+  const had=cart.length; cart=[];returning=false;draw();
+  $('new').hidden=true;$('code').value='';$('hits').textContent='';
+  say(had?'Satış temizlendi.':'');
+};
+let scanner,running=false,busy=false,last='',at=0;
+const getScanner=()=>{if(!window.Html5Qrcode){say('Barkod okuma kütüphanesi yüklenemedi.');return null}
+  const F=window.Html5QrcodeSupportedFormats;
+  return scanner||(scanner=new Html5Qrcode('reader',{verbose:false,formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF],experimentalFeatures:{useBarCodeDetectorIfSupported:true}}))};
+$('cam').onclick=async()=>{
+  const sc=getScanner(); if(!sc||busy)return; busy=true;
+  try{
+    if(running){await sc.stop();running=false;$('torch').hidden=true;$('strip').hidden=true;$('cam').textContent='Barkod okut'}
+    else{
+      $('strip').hidden=false;
+      await sc.start({facingMode:'environment'},{fps:20,qrbox:(w,h)=>({width:Math.max(50,Math.floor(w*.92)),height:Math.max(50,Math.min(90,Math.floor(h*.65)))}),videoConstraints:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080},advanced:[{focusMode:'continuous'}]}},code=>{
+        const now=Date.now(); if(code===last&&now-at<2500){at=now;return} last=code;at=now;add(code)},()=>{});
+      running=true;$('cam').textContent='Kamerayı kapat';
+      try{const t=sc.getRunningTrackCameraCapabilities().torchFeature();
+        if(t.isSupported()){let on=false;$('torch').hidden=false;
+          $('torch').onclick=async()=>{try{await t.apply(!on);on=!on}catch(e){say('Işık açılamadı.')}}}
+      }catch(e){}
+    }
+  }catch(e){if(!running)$('strip').hidden=true;say('Kamera açılamadı. Kamera iznini kontrol et.')}
+  busy=false;
+};
+$('shot').onchange=async e=>{
+  const f=e.target.files[0], sc=getScanner(); e.target.value=''; if(!f||!sc)return;
+  if(running){say('Önce kamerayı kapat.');return}
+  try{add(await sc.scanFile(f,false))}catch(err){say('Fotoğrafta barkod okunamadı.')}
+};
+const part=(x,p)=>x.pay===p?x.total:x.pay==='Parçalı'?(p==='Nakit'?x.cash:p==='Kart'?x.card:0):0;
+function history(){
+  const day=new Date().toDateString();
+  const list=sales.filter(x=>$('range').value==='all'||new Date(x.time).toDateString()===day);
+  const of=p=>list.reduce((a,x)=>a+part(x,p),0);
+  $('summary').textContent=list.length+' satış, toplam '+tl(list.reduce((a,x)=>a+x.total,0))+'\nNakit: '+tl(of('Nakit'))+'\nKart: '+tl(of('Kart'))+'\nVeresiye: '+tl(of('Veresiye'));
+  const box=$('list'); box.textContent='';
+  for(const x of [...list].reverse()){
+    const d=el('details');
+    d.appendChild(el('summary',new Date(x.time).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})+' · '+x.pay+(x.customer?' ('+x.customer+')':'')+' · '+tl(x.total)));
+    for(const i of x.items)d.appendChild(el('p',i.qty+' × '+i.name+' · '+tl(i.price*i.qty)));
+    if(x.disc)d.appendChild(el('p','İskonto: %'+x.disc));
+    box.appendChild(d);
+  }
+}
+function tab(name){
+  for(const n of ['pos','hist','set']){$(n).hidden=n!==name;$('tab'+n).setAttribute('aria-pressed',n===name)}
+  $('dbbox').hidden=name!=='set';
+  if(name!=='pos'&&running)$('cam').click();
+  if(name==='hist'){$('rmsg').textContent='';history()}
+  if(name==='set'){$('smsg').textContent='';favList();favSearch()}
+}
+for(const n of ['pos','hist','set'])$('tab'+n).onclick=()=>tab(n);
+function addFav(c){
+  if(!favs.includes(c)){favs.push(c);put('favs',favs)}
+  quick();favList();favSearch();$('smsg').textContent=products.get(c)[0]+' hızlı tuşlara eklendi.';
+}
+function favSearch(){
+  const q=$('fsearch').value.trim().toLocaleLowerCase('tr'), box=$('fhits'); box.textContent='';
+  if(q.length<2)return;
+  const list=[...products].filter(([c,p])=>c.includes(q)||p[0].toLocaleLowerCase('tr').includes(q)).slice(0,10);
+  for(const [c,p] of list){
+    const b=el('button',(favs.includes(c)?'✓ ':'+ ')+p[0]+' · '+tl(priceOf(c)),'wide');
+    b.onclick=()=>addFav(c);box.appendChild(b);
+  }
+  if(!list.length)box.appendChild(el('p','Ürün bulunamadı.'));
+}
+function favList(){
+  const box=$('favlist'); box.textContent='';
+  for(const c of favs){
+    const p=products.get(c); if(!p)continue;
+    const b=el('button','✕ '+p[0]+' · '+tl(priceOf(c)),'wide');
+    b.onclick=()=>{favs=favs.filter(x=>x!==c);put('favs',favs);quick();favList();favSearch()};
+    box.appendChild(b);
+  }
+  if(!box.childElementCount)box.appendChild(el('p','Henüz hızlı tuş yok.'));
+}
+$('fsearch').oninput=favSearch;
+$('fnew').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('fname').value.trim(), price=num($('fprice').value);
+  if(!name||!(price>=0)){$('smsg').textContent='Ad ve geçerli bir fiyat yaz.';return}
+  const c='OZEL-'+Date.now();
+  added.set(c,[name,price]);put('added',[...added]);products.set(c,[name,price]);save();count();addFav(c);
+  $('fname').value='';$('fprice').value='';
+};
+$('range').onchange=history;
+let downloads=null;
+const ready=window.claude?.use?window.claude.use('downloads').then(x=>downloads=x,()=>{}):Promise.resolve();
+$('report').onclick=async()=>{
+  await ready;
+  if(!downloads){$('rmsg').textContent='Burada indirme kullanılamıyor.';return}
+  const q=v=>'"'+String(v).replace(/^[=+@]|^-(?!\d)/,"'$&").replace(/"/g,'""')+'"', dec=n=>n.toFixed(2).replace('.',',');
+  const lines=[['Tarih','Ödeme','Müşteri','İskonto %','Barkod','Ürün','Adet','Birim fiyat','Tutar'].map(q).join(';')];
+  for(const x of sales)for(const i of x.items)lines.push([new Date(x.time).toLocaleString('tr-TR'),x.pay,x.customer||'',x.disc||0,i.code,i.name,String(i.qty).replace('.',','),dec(i.price),dec(i.price*i.qty*(1-(x.disc||0)/100))].map(q).join(';'));
+  try{await downloads.save({filename:'satislar.csv',data:'\ufeff'+lines.join('\r\n')})}catch(e){$('rmsg').textContent='İndirilemedi: '+(e.message||e.code)}
+};
+draw();
+})();
+</script>
+
+</body></html>
