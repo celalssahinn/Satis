@@ -1211,6 +1211,15 @@ window.geri=()=>{
   tab('menu');
 };
 draw();tab('menu');
+// Tarayıcıda telefonun geri tuşu: dokunuşlarda geçmişe basamak eklenir, geri basılınca geri() çalışır.
+if(!window.Android){
+  const derinlik=()=>window.history.state?.d||0;
+  addEventListener('click',()=>{for(let d=derinlik()+1;d<=6;d++)window.history.pushState({d},'')},true);
+  addEventListener('popstate',()=>{
+    if(!$('menu').hidden&&$('confirm').hidden){if(derinlik())window.history.go(-derinlik());return}
+    geri();
+  });
+}
 })();
 </script>
 
