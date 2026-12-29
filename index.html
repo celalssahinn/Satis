@@ -452,7 +452,7 @@ const HATA={
 let wasm=null;
 // .rar veya .bak dosyasını yedek-isci.js ile arka planda okur; yalnızca veri sayfalarını döndürür
 async function readBackup(file,password,status){
-  if(!wasm){const res=await fetch('lib/unrar.wasm');if(!res.ok)throw new Error('Rar açıcı yüklenemedi. Uygulamayı kapatıp yeniden aç.');wasm=await res.arrayBuffer()}
+  if(!wasm){const res=await fetch('unrar.wasm');if(!res.ok)throw new Error('Rar açıcı yüklenemedi. Uygulamayı kapatıp yeniden aç.');wasm=await res.arrayBuffer()}
   const w=new Worker('yedek-isci.js');
   try{
     return await new Promise((ok,no)=>{
@@ -556,7 +556,7 @@ if(typeof document!=='undefined'){
   $('n').onclick=()=>{page++;draw()};
 }
 </script>
-<script src="lib/zxing-reader.js"></script>
+<script src="zxing-reader.js"></script>
 <script src="okuyucu.js"></script>
 <script>
 (()=>{

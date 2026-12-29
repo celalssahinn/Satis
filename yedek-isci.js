@@ -1,7 +1,7 @@
 // Yedek dosyasını arka planda okur. .rar ise içindeki .bak'ı açar.
 // Dosya parça parça işlenir ve yalnızca SQL Server veri sayfaları bellekte tutulur;
 // böylece büyük yedekler telefonun belleğini doldurmaz.
-importScripts('lib/unrar.js');
+importScripts('unrar.js');
 
 const SAYFA = 8192, BLOK = 4 << 20;
 const oku = new FileReaderSync();

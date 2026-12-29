@@ -1,5 +1,5 @@
 // İlk açılıştan sonra internetsiz de çalışır; internet varken her zaman yeni sürümü alır.
-const AD='cesapp-1', DOSYALAR=["./", "index.html", "shim.js", "okuyucu.js", "yedek-isci.js", "manifest.json", "icon-192.png", "icon-512.png", "lib/zxing-reader.js", "lib/unrar.wasm", "lib/zxing_reader.wasm", "lib/LICENSES.txt", "lib/unrar.js"];
+const AD='cesapp-2', DOSYALAR=["./", "index.html", "shim.js", "okuyucu.js", "yedek-isci.js", "manifest.json", "icon-192.png", "icon-512.png", "zxing-reader.js", "unrar.wasm", "zxing_reader.wasm", "LICENSES.txt", "unrar.js"];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(AD).then(c=>c.addAll(DOSYALAR)))});
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
 self.addEventListener('fetch',e=>{
