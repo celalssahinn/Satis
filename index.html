@@ -1,10 +1,8 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.json" crossorigin="use-credentials"><meta name="theme-color" content="#0b6e75"><link rel="icon" href="icon-192.png">
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b6e75"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>body{margin:0;font-size:15px}[hidden]{display:none!important}</style></head><body>
-<script src="shim.js?v=2"></script>
-<title>CeSapp</title>
-<meta name="claude:search" content="SQL Server .bak yedeğindeki tabloları telefonda açıp arayan okuyucu. Dosya cihazda işlenir.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<script src="shim.js"></script>
+<title>Satış</title>
 <style>
 :root{--bg:#f6f8f8;--fg:#152022;--line:#cfd9da;--card:#fff;--accent:#0b6e75}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101718;--fg:#e6eeee;--line:#2c3b3d;--card:#172123;--accent:#5fc4cb;color-scheme:dark}}
@@ -112,12 +110,18 @@ body.sale>nav{margin-bottom:6px;flex:none}body.sale>nav button{min-height:36px;p
 #edit{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}#edit .four{grid-column:1/-1;grid-template-columns:repeat(2,1fr);margin:0 0 6px}#edit .four button{padding:4px;font-size:14px}#edit input{margin-bottom:6px}
 #bar .big{min-height:60px}
 #more .btn{text-align:center;min-height:44px;box-sizing:border-box}
+nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
+#menu:not([hidden]){display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:calc(100dvh - 48px);max-width:420px;margin:0 auto}
+#mbrand{text-align:center;font-size:28px;color:var(--accent);margin:0 0 16px;overflow-wrap:anywhere}
+#menu .big{min-height:96px;font-size:26px}
 </style>
 <h1>Satış</h1>
 <div id="brand" hidden></div>
-<nav class="pay"><button id="tabpos" aria-pressed="true">Satış</button><button id="tabfiyat" aria-pressed="false">Fiyat gör</button><button id="tabhist" aria-pressed="false">Satışlar</button><button id="tabset" aria-pressed="false">Ayarlar</button></nav>
+<section id="menu"><h2 id="mbrand">CeSapp</h2><button type="button" id="gosale" class="big">🛒 Satış</button><button type="button" id="tabset" class="big plain">⚙️ Ayarlar</button></section>
+<nav class="pay" hidden><button type="button" id="gomenu" aria-label="Ana menü">☰</button><button id="tabpos" aria-pressed="true">Satış</button><button id="tabfiyat" aria-pressed="false">Fiyat gör</button><button id="tabhist" aria-pressed="false">Satışlar</button></nav>
 <section id="set" hidden>
-<a id="apk" hidden></a>
+<button type="button" id="sback">‹ Ana menü</button>
+<a id="apk" class="btn apk" href="satis.apk" download="satis.apk">Android uygulamasını indir (APK)</a>
 <button type="button" id="fopen" class="wide nav">⚡ Hızlı satış <span>›</span></button>
 <button type="button" id="topen" class="wide nav"><span>🎨 Tema</span><span>›</span></button>
 <div id="tpage" hidden>
@@ -249,7 +253,7 @@ body.sale>nav{margin-bottom:6px;flex:none}body.sale>nav button{min-height:36px;p
 <p id="fstat" role="status"></p>
 <div id="fcard" aria-live="polite"></div>
 </section>
-<section id="pos">
+<section id="pos" hidden>
 <div id="top">
 <div class="screen"><span id="mode">PEŞİN SATIŞ</span><output id="total">0,00</output><span id="pieces"></span><span id="info"></span></div>
 <div id="last" aria-live="polite"></div>
@@ -448,7 +452,7 @@ const HATA={
 let wasm=null;
 // .rar veya .bak dosyasını yedek-isci.js ile arka planda okur; yalnızca veri sayfalarını döndürür
 async function readBackup(file,password,status){
-  if(!wasm){const res=await fetch('unrar.wasm');if(!res.ok)throw new Error('Rar açıcı yüklenemedi. Uygulamayı kapatıp yeniden aç.');wasm=await res.arrayBuffer()}
+  if(!wasm){const res=await fetch('lib/unrar.wasm');if(!res.ok)throw new Error('Rar açıcı yüklenemedi. Uygulamayı kapatıp yeniden aç.');wasm=await res.arrayBuffer()}
   const w=new Worker('yedek-isci.js');
   try{
     return await new Promise((ok,no)=>{
@@ -552,7 +556,7 @@ if(typeof document!=='undefined'){
   $('n').onclick=()=>{page++;draw()};
 }
 </script>
-<script src="zxing-reader.js"></script>
+<script src="lib/zxing-reader.js"></script>
 <script src="okuyucu.js"></script>
 <script>
 (()=>{
@@ -594,7 +598,7 @@ function scale(code){
   try{const list=await idb('readonly',st=>st.get('products'))||get('products',[]);if(!products.size)products=new Map([...list,...added])}
   catch(e){if(!products.size)products=new Map([...get('products',[]),...added])}
   count();quick();
-  if(!products.size)tab('set');
+  
 })();
 // Nokta yalnızca STOKKARTI tablosu açıkken yeşildir.
 window.dbOpen=open=>{$('dbdot').classList.toggle('ok',open);$('dbdot').setAttribute('aria-label',open?'STOKKARTI açık':'STOKKARTI açık değil')};
@@ -987,7 +991,9 @@ function history(){
 new ResizeObserver(()=>reveal()).observe($('list-area'));
 function tab(name){
   document.body.classList.toggle('sale',name==='pos');panel(false);
+  $('menu').hidden=name!=='menu';document.title=name==='menu'?'menu':'Satış';document.querySelector('nav').hidden=name==='menu'||name==='set';$('brand').hidden=name==='menu'||!firm.name;
   for(const n of ['pos','fiyat','hist','set']){$(n).hidden=n!==name;$('tab'+n).setAttribute('aria-pressed',n===name)}
+  $('mbrand').textContent=firm.name||'CeSapp';scrollTo(0,0);
   
   if(name!=='pos'&&(opening||scanner.acik)){camOff();say('')}
   fcamOff();
@@ -996,11 +1002,14 @@ function tab(name){
   if(name==='set'){$('smsg').textContent='';setPage()}
 }
 for(const n of ['pos','fiyat','hist','set'])$('tab'+n).onclick=()=>tab(n);
+$('gosale').onclick=()=>tab('pos');
+$('gomenu').onclick=$('sback').onclick=()=>tab('menu');
 // Ayarlar içindeki Hızlı satış sayfası
 function setPage(page){
   for(const id of ['lpage','zpage','fpage','dpage','tpage','mpage','rpage','upage'])$(id).hidden=id!==page;
   $('fopen').hidden=$('dopen').hidden=$('topen').hidden=$('mopen').hidden=$('ropen').hidden=$('uopen').hidden=$('zopen').hidden=$('lopen').hidden=!!page;
   $('apk').hidden=!!page||!!window.Android;
+  $('sback').hidden=!!page;
   if(page==='fpage'){$('fmsg').textContent='';favList();favSearch()}
   scrollTo(0,0);
 }
@@ -1182,8 +1191,29 @@ $('report').onclick=async()=>{
   for(const x of sales)for(const i of x.items)lines.push([new Date(x.time).toLocaleString('tr-TR'),x.pay,x.customer||'',x.disc||0,i.code,i.name,String(i.qty).replace('.',','),dec(i.price),dec(i.price*i.qty*(1-(x.disc||0)/100))].map(q).join(';'));
   try{await downloads.save({filename:'satislar.csv',data:'\ufeff'+lines.join('\r\n')})}catch(e){$('rmsg').textContent='İndirilemedi: '+(e.message||e.code)}
 };
-document.body.classList.add('sale');
-draw();reveal();
+// Telefonun geri tuşu: önce açık pencereyi kapatır, sonra bir önceki ekrana döner.
+window.geri=()=>{
+  if(!$('confirm').hidden){$('confirm').hidden=true;return}
+  if(!$('set').hidden){
+    if(['lpage','zpage','fpage','dpage','tpage','mpage','rpage','upage'].some(id=>!$(id).hidden))setPage();else tab('menu');
+    return;
+  }
+  if($('pos').hidden){tab($('menu').hidden?'pos':'menu');return}
+  if(!$('panel').hidden){panel(false);reveal();return}
+  if(!$('ask').hidden||!$('holds').hidden||!$('more').hidden){close();return}
+  if(!$('new').hidden){$('new').hidden=true;say('');return}
+  if(!$('edit').hidden){sel=-1;draw();return}
+  if(opening||scanner.acik){camOff();say('');return}
+  if($('hits').childElementCount){$('hits').textContent='';$('code').value='';return}
+  tab('menu');
+};
+draw();tab('menu');
+// Tarayıcıda telefonun geri tuşu: ana menü dışındayken bir önceki adıma döner.
+if(!window.Android){
+  // Her dokunuş bir geçmiş kaydı ekler; geri tuşu bunları tek tek tüketir.
+  addEventListener('click',()=>{if(document.title!=='menu')window.history.pushState(1,'')});
+  addEventListener('popstate',()=>{if(document.title!=='menu')window.geri();else if(window.history.state)window.history.back()});
+}
 })();
 </script>
 

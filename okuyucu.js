@@ -11,7 +11,7 @@ const ESIK=4, KAT=6, BLOK=32, EN_AZ_FARK=40;
 const CEKME_SURE=700, CEKME_KARE=6;
 const FOTO_BOYLARI=[2400,1600,1000];
 let hazir=null;
-const hazirla=()=>hazir||(hazir=ZXingWASM.prepareZXingModule({overrides:{locateFile:f=>''+f},fireImmediately:true}).catch(e=>{hazir=null;throw Object.assign(new Error('okuyucu'),{name:'OkuyucuYok'})}));
+const hazirla=()=>hazir||(hazir=ZXingWASM.prepareZXingModule({overrides:{locateFile:f=>'lib/'+f},fireImmediately:true}).catch(e=>{hazir=null;throw Object.assign(new Error('okuyucu'),{name:'OkuyucuYok'})}));
 // KAT satırın ortalamasını alıp gürültüyü siler, sonra her noktayı yakın çevresinin
 // ortasına göre siyah/beyaz yapar. Genel eşik, ambalaj zemini orta tonluysa çizgileri
 // kalın gösterip yanlış rakam okutuyordu. dik=true yan duran barkodlar içindir.
