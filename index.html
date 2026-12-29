@@ -616,11 +616,19 @@ window.loadProducts=list=>{
   save(); count(); quick(); $('dbbox').open=false;
 };
 window.productCount=()=>products.size;
-if(window.Android)$('apk').hidden=true;
-// satis.apk her değiştiğinde bu sürümü de değiştir.
-const APK_SURUM='4.1';
+// satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
+const APK_SURUM='5.0', SITE='https://celalssahinn.github.io/Satis/';
+let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
-const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=!inen()||inen()===APK_SURUM};
+const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
+// Uygulamanın içinde: sitedeki sürüm farklıysa indirme düğmesi "Güncelle" uyarısıyla görünür.
+if(window.Android){
+  $('apk').href=SITE+'satis.apk';$('apk').hidden=true;
+  fetch(SITE+'surum.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{
+    if(!v.surum||v.surum===APK_SURUM)return;
+    apkEski=true;apkDurum();$('apkyeni').textContent='● Güncelle ('+v.surum+')';$('apk').hidden=['lpage','zpage','fpage','dpage','tpage','mpage','rpage','upage'].some(id=>!$(id).hidden);
+  }).catch(()=>{});
+}
 $('apk').addEventListener('click',()=>{try{localStorage.setItem('apkSurum',APK_SURUM)}catch(e){}apkDurum()});
 apkDurum();
 const gross=()=>cart.reduce((a,x)=>a+x.price*x.qty,0);
@@ -1018,7 +1026,7 @@ $('gomenu').onclick=$('sback').onclick=()=>tab('menu');
 function setPage(page){
   for(const id of ['lpage','zpage','fpage','dpage','tpage','mpage','rpage','upage'])$(id).hidden=id!==page;
   $('fopen').hidden=$('dopen').hidden=$('topen').hidden=$('mopen').hidden=$('ropen').hidden=$('uopen').hidden=$('zopen').hidden=$('lopen').hidden=!!page;
-  $('apk').hidden=!!page||!!window.Android;
+  $('apk').hidden=!!page||(!!window.Android&&!apkEski);
   $('sback').hidden=!!page;
   if(page==='fpage'){$('fmsg').textContent='';favList();favSearch()}
   scrollTo(0,0);
