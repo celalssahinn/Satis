@@ -1,8 +1,11 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b6e75"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Satış">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b6e75"><link rel="icon" href="icon-192.png">
 <style>body{margin:0;font-size:15px}[hidden]{display:none!important}</style></head><body>
 <script src="shim.js"></script>
 <title>Satış</title>
+<meta name="claude:search" content="SQL Server .bak yedeğindeki tabloları telefonda açıp arayan okuyucu. Dosya cihazda işlenir.">
+<meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root{--bg:#f6f8f8;--fg:#152022;--line:#cfd9da;--card:#fff;--accent:#0b6e75}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101718;--fg:#e6eeee;--line:#2c3b3d;--card:#172123;--accent:#5fc4cb;color-scheme:dark}}
@@ -1208,12 +1211,6 @@ window.geri=()=>{
   tab('menu');
 };
 draw();tab('menu');
-// Tarayıcıda telefonun geri tuşu: ana menü dışındayken bir önceki adıma döner.
-if(!window.Android){
-  // Her dokunuş bir geçmiş kaydı ekler; geri tuşu bunları tek tek tüketir.
-  addEventListener('click',()=>{if(document.title!=='menu')window.history.pushState(1,'')});
-  addEventListener('popstate',()=>{if(document.title!=='menu')window.geri();else if(window.history.state)window.history.back()});
-}
 })();
 </script>
 
