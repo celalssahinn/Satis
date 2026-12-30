@@ -311,7 +311,7 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 <button data-op="yazdir">Fiş yazdır</button><button id="cancel" class="red">Satışı temizle</button>
 </div>
 <button id="quickbtn" aria-expanded="false">⚡ Hızlı tuşlar</button>
-<div id="bar"><button data-op="Nakit" class="big">Nakit</button><button data-op="Kart" class="big">Kart</button><button id="open" class="big plain" aria-expanded="false">Diğer</button></div>
+<div id="bar"><button data-op="Nakit" class="big">Nakit</button><button data-op="siparis" class="big">Sipariş</button><button id="open" class="big plain" aria-expanded="false">Diğer</button></div>
 </div>
 <div id="panel" hidden><div id="quick"></div><button id="quickclose" class="big">Kapat</button></div>
 </section>
@@ -819,6 +819,7 @@ function receiptImage(sale){
   if(receipt.tax){const v=[firm.office&&'V.D.: '+firm.office,firm.taxno&&'V.No: '+firm.taxno].filter(Boolean).join('  ');if(v)wrap(v,20,false,true)}
   if(receipt.title)wrap(receipt.title,28,true,true);
   if(receipt.date)text(new Date(sale.time).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}),22,false,undefined,true);
+  if(sale.address)wrap(sale.address,28,true,true);
   rows.push({rule:1});
   for(const i of sale.items){wrap(i.name,24,true);
     const qty=String(i.qty).replace('.',',');
@@ -885,6 +886,8 @@ const ops={
   iskonto:()=>{if(cart.length)ask('İskonto yüzdesi yaz (0 ile 100 arası).',v=>{const n=num(v);if(!(n>=0&&n<=100)){say('0 ile 100 arasında bir sayı yaz.');return false}disc=n;draw()},{hint:'%',mode:'decimal'})},
   Nakit:()=>{if(cart.length)ask(tl(sum())+' nakit satış onaylansın mı?',()=>finish('Nakit'))},
   Kart:()=>{if(cart.length)ask(tl(sum())+' kart satış onaylansın mı?',()=>finish('Kart'))},
+  siparis:()=>{if(cart.length)ask('Sipariş adresini yaz.',v=>{if(!v){say('Adres yaz.');return false}
+    ask(tl(sum())+' sipariş kaydedilsin mi? Adres: '+v,()=>finish('Sipariş',{address:v}));return false},{hint:'Adres'})},
   veresiye:()=>{if(cart.length)ask(tl(sum())+' veresiye yazılsın mı?',v=>{if(!v){say('Müşteri adı yaz.');return false}finish('Veresiye',{customer:v})},{hint:'Müşteri adı'})},
   parcali:()=>{if(!(cart.length&&sum()>0)){close();say('Sepet boş.')}else ask(tl(sum())+': nakit alınan tutarı yaz, kalanı karta yazılır.',v=>{const n=num(v),t=sum();if(!(n>0&&n<t)){say('0 ile toplam arasında bir tutar yaz.');return false}finish('Parçalı',{cash:n,card:round(t-n)})},{hint:'Nakit tutar',mode:'decimal'})}
 };
@@ -1044,11 +1047,11 @@ function history(){
   const day=new Date().toDateString();
   const list=sales.filter(x=>$('range').value==='all'||new Date(x.time).toDateString()===day);
   const of=p=>list.reduce((a,x)=>a+part(x,p),0);
-  $('summary').textContent=list.length+' satış, toplam '+tl(list.reduce((a,x)=>a+x.total,0))+'\nNakit: '+tl(of('Nakit'))+'\nKart: '+tl(of('Kart'))+'\nVeresiye: '+tl(of('Veresiye'));
+  $('summary').textContent=list.length+' satış, toplam '+tl(list.reduce((a,x)=>a+x.total,0))+'\nNakit: '+tl(of('Nakit'))+'\nKart: '+tl(of('Kart'))+'\nVeresiye: '+tl(of('Veresiye'))+'\nSipariş: '+tl(of('Sipariş'));
   const box=$('list'); box.textContent='';
   for(const x of [...list].reverse()){
     const d=el('details');
-    d.appendChild(el('summary',new Date(x.time).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})+' · '+x.pay+(x.customer?' ('+x.customer+')':'')+' · '+tl(x.total)));
+    d.appendChild(el('summary',new Date(x.time).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})+' · '+x.pay+(x.customer?' ('+x.customer+')':'')+' · '+tl(x.total)+(x.address?' · '+x.address:'')));
     for(const i of x.items)d.appendChild(el('p',i.qty+' × '+i.name+' · '+tl(i.price*i.qty)));
     if(x.disc)d.appendChild(el('p','İskonto: %'+x.disc));
     const pdf=el('button','Fiş yazdır','wide');pdf.onclick=()=>shareReceipt(x,t=>$('rmsg').textContent=t);d.appendChild(pdf);
@@ -1256,7 +1259,7 @@ $('report').onclick=async()=>{
   if(!downloads){$('rmsg').textContent='Burada indirme kullanılamıyor.';return}
   const q=v=>'"'+String(v).replace(/^[=+@]|^-(?!\d)/,"'$&").replace(/"/g,'""')+'"', dec=n=>n.toFixed(2).replace('.',',');
   const lines=[['Tarih','Ödeme','Müşteri','İskonto %','Barkod','Ürün','Adet','Birim fiyat','Tutar'].map(q).join(';')];
-  for(const x of sales)for(const i of x.items)lines.push([new Date(x.time).toLocaleString('tr-TR'),x.pay,x.customer||'',x.disc||0,i.code,i.name,String(i.qty).replace('.',','),dec(i.price),dec(i.price*i.qty*(1-(x.disc||0)/100))].map(q).join(';'));
+  for(const x of sales)for(const i of x.items)lines.push([new Date(x.time).toLocaleString('tr-TR'),x.pay,x.customer||x.address||'',x.disc||0,i.code,i.name,String(i.qty).replace('.',','),dec(i.price),dec(i.price*i.qty*(1-(x.disc||0)/100))].map(q).join(';'));
   try{await downloads.save({filename:'satislar.csv',data:'\ufeff'+lines.join('\r\n')})}catch(e){$('rmsg').textContent='İndirilemedi: '+(e.message||e.code)}
 };
 // Telefonun geri tuşu: önce açık pencereyi kapatır, sonra bir önceki ekrana döner.
