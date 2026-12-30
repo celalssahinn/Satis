@@ -862,12 +862,16 @@ async function pcBas(c,name,status){
   }catch(e){status('PC’ye ulaşılamadı. Çıktı gelmediyse paylaşım ekranından gönder.');window.Paylas.fis(name,png)}
   finally{pcMesgul=false}
 }
+// iPhone'da https sayfası PC'ye doğrudan gönderemez; görsel adresin # kısmıyla PC sayfasına taşınır.
+const ios=!window.Paylas&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+const pcSayfa=c=>{location.href='http://'+pcAdres()+'/#'+c.toDataURL('image/png').split(',')[1]};
 async function shareReceipt(sale,status){
   const d=new Date(sale.time),two=n=>String(n).padStart(2,'0');
   const name='satis-'+d.getFullYear()+two(d.getMonth()+1)+two(d.getDate())+'-'+two(d.getHours())+two(d.getMinutes())+two(d.getSeconds())+'.png';
   try{
     const c=receiptImage(sale);
     if(window.Paylas){await pcBas(c,name,status);return}
+    if(ios&&pcAdres()){pcSayfa(c);return}
     await ready;
     if(!downloads){status('Burada indirme kullanılamıyor.');return}
     await downloads.save({filename:name,data:await new Promise(ok=>c.toBlob(ok,'image/png'))});
@@ -1373,6 +1377,7 @@ $('rpprint').onclick=async()=>{
   try{
     const c=raporResmi(list,s.options[s.selectedIndex].text),name='sayim-'+Date.now()+'.png';
     if(window.Paylas){await pcBas(c,name,say);return}
+    if(ios&&pcAdres()){pcSayfa(c);return}
     await ready;
     if(!downloads){say('Burada indirme kullanılamıyor.');return}
     await downloads.save({filename:name,data:await new Promise(ok=>c.toBlob(ok,'image/png'))});
