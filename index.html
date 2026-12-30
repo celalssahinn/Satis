@@ -866,6 +866,8 @@ async function pcBas(c,name,status){
 // iPhone'da https sayfası PC'ye doğrudan gönderemez; görsel adresin # kısmıyla PC sayfasına taşınır.
 const ios=!window.Paylas&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
 const pcSayfa=c=>{location.href='http://'+pcAdres()+'/#'+c.toDataURL('image/png').split(',')[1]};
+// PC programı kenarlardan boşluk kırptığı için etikete önceden beyaz pay eklenir.
+function payli(c){const y=document.createElement('canvas'),g=y.getContext('2d');y.width=c.width+48;y.height=c.height;g.fillStyle='#fff';g.fillRect(0,0,y.width,y.height);g.drawImage(c,24,0);return y}
 async function shareReceipt(sale,status){
   const d=new Date(sale.time),two=n=>String(n).padStart(2,'0');
   const name='satis-'+d.getFullYear()+two(d.getMonth()+1)+two(d.getDate())+'-'+two(d.getHours())+two(d.getMinutes())+two(d.getSeconds())+'.png';
@@ -1005,7 +1007,8 @@ async function shareLabel(key,count){
   if(!(count>=1&&count<=20&&Number.isInteger(count))){fsay('1 ile 20 arasında adet yaz.');return}
   try{
     const c=labelImage(key,count), name='etiket-'+Date.now()+'.png';
-    if(window.Paylas){window.Paylas.fis(name,c.toDataURL('image/png').split(',')[1]);return}
+    if(window.Paylas){await pcBas(pcAdres()?payli(c):c,name,fsay);return}
+    if(ios&&pcAdres()){pcSayfa(payli(c));return}
     await ready;
     if(!downloads){fsay('Burada indirme kullanılamıyor.');return}
     await downloads.save({filename:name,data:await new Promise(ok=>c.toBlob(ok,'image/png'))});
