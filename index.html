@@ -143,6 +143,15 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 <button type="button" id="rpprint" class="wide main">🖨️ Yazdır (80 mm)</button>
 <p id="rpmsg" role="status"></p>
 </section>
+<div id="toplu" style="display:none;position:fixed;inset:0;z-index:40;background:Canvas;color:CanvasText;overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 12px">
+<button type="button" id="tpkapat">‹ Fiyat gör</button>
+<div style="height:120px;margin:8px 0;overflow:hidden;border-radius:8px;background:#000"><video id="tpvideo" playsinline muted style="display:block;width:100%;height:100%;object-fit:cover"></video></div>
+<form id="tpform"><input id="tpcode" placeholder="Barkod" autocomplete="off" aria-label="Barkod" style="width:100%"></form>
+<p id="tpmsg" role="status" style="font-size:1.3em;font-weight:bold"></p>
+<button type="button" id="tpok" class="wide main" hidden>Tamam</button>
+<button type="button" id="tpbas" class="wide main" hidden></button>
+<div id="tplist"></div>
+</div>
 <div id="sydlg" hidden style="position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px"><div role="dialog" style="background:Canvas;color:CanvasText;border-radius:12px;padding:16px;width:100%;max-width:420px;max-height:90%;overflow:auto"><div id="sybody"></div></div></div>
 <section id="set" hidden>
 <button type="button" id="sback">‹ Ana menü</button>
@@ -280,6 +289,7 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 </section>
 <section id="fiyat" hidden>
 <div class="row"><form id="fform"><input id="fcode" placeholder="Barkod veya ürün adı" autocomplete="off"></form><button id="fcam" class="main">Barkod okut</button></div>
+<button type="button" id="tpac" class="wide">🏷️ Toplu etiket</button>
 <div id="fstrip" hidden><video id="fvideo" playsinline muted></video></div>
 <div id="fres"></div>
 <p id="fstat" role="status"></p>
@@ -1267,6 +1277,7 @@ $('report').onclick=async()=>{
 };
 // Telefonun geri tuşu: önce açık pencereyi kapatır, sonra bir önceki ekrana döner.
 window.geri=()=>{
+  if($('toplu').style.display!=='none'){tpkapa();return}
   if($('sydlg').style.display!=='none'){hide('sydlg');return}
   if(!$('sayim').hidden||!$('rapor').hidden){stshow('stok');return}
   if(!$('stok').hidden){stshow('');return}
@@ -1345,6 +1356,48 @@ function sylist(){
   $('sysum').textContent=counts.length?counts.length+' kalem sayıldı':'Henüz sayılan ürün yok.';
   for(const x of counts)box.append(btn(x.name+' · '+qtxt(x.qty)+' adet · '+tl(x.price)+(x.cat?' · '+x.cat:''),()=>syedit(x,x)));
 }
+// Toplu etiket. Android'de her okutma hemen basılır; iPhone'da sayfa PC'ye doğrudan
+// gönderemediği için etiketler biriktirilip tek seferde basılır.
+const tpscan=new Okuyucu($('tpvideo')),tphemen=!!window.Paylas&&!!pcAdres();
+let tpbekle=false,tpkuyruk=[],tpzincir=Promise.resolve();
+const tpsay=t=>$('tpmsg').textContent=t;
+const tpsatir=t=>{const p=el('p',t);$('tplist').prepend(p);return p};
+function tpgonder(c){return new Promise((ok,hata)=>c.toBlob(govde=>{const x=new XMLHttpRequest();x.open('POST','http://'+pcAdres()+'/yazdir');x.timeout=15000;x.onload=()=>x.responseText.startsWith('Hata')?hata(new Error(x.responseText)):ok();x.onerror=x.ontimeout=()=>hata(new Error('PC’ye ulaşılamadı'));x.send(new Blob([govde],{type:'text/plain'}))},'image/png'))}
+function tpdugme(){$('tpbas').hidden=!tpkuyruk.length;$('tpbas').textContent='Hepsini yazdır ('+tpkuyruk.length+')'}
+function tpoku(code){
+  if(tpbekle)return;
+  code=code.trim();let key=find(code);
+  if(!key){const z=scale(code);if(z)key=z.key}
+  if(!key){tpbekle=true;tpsay('Ürün bulunamadı: '+code);tone(220,0,.3);$('tpok').hidden=false;return}
+  if(!tphemen&&tpkuyruk.length>=20){tpsay('20 etiket birikti. Önce yazdır.');return}
+  tone(1200,0,.1);
+  const ad=products.get(key)[0],c=payli(labelImage(key,1));
+  if(tphemen){
+    tpsay('Okundu: '+ad);const satir=tpsatir(ad+' · gönderiliyor…');
+    tpzincir=tpzincir.then(()=>tpgonder(c)).then(()=>satir.textContent=ad+' · yazdırıldı',e=>{satir.textContent=ad+' · YAZDIRILAMADI';tpsay(e.message);tone(220,0,.3)});
+  }else{tpkuyruk.push(c);tpsatir(ad);tpsay('Eklendi: '+ad);tpdugme()}
+}
+function tpkapa(){tpscan.kapat();$('toplu').style.display='none'}
+async function tpkamera(){
+  try{await tpscan.ac(tpoku,()=>tpsay('Kamera kapandı.'))}
+  catch(e){tpsay(KAMERA_HATA[e.name]||'Kamera açılamadı.')}
+}
+$('tpac').onclick=()=>{fcamOff();tpbekle=false;$('tpok').hidden=true;$('toplu').style.display='block';tpsay('Okut');tpdugme();tpkamera()};
+$('tpkapat').onclick=tpkapa;
+$('tpok').onclick=()=>{tpbekle=false;$('tpok').hidden=true;tpsay('Okut')};
+$('tpform').onsubmit=e=>{e.preventDefault();const v=$('tpcode').value.trim();if(v){$('tpcode').value='';tpoku(v)}};
+$('tpbas').onclick=async()=>{
+  const t=document.createElement('canvas'),g=t.getContext('2d');
+  t.width=Math.max(...tpkuyruk.map(c=>c.width));t.height=tpkuyruk.reduce((a,c)=>a+c.height+2,0);
+  g.fillStyle='#fff';g.fillRect(0,0,t.width,t.height);let y=0;
+  for(const c of tpkuyruk){g.drawImage(c,0,y);y+=c.height;g.fillStyle='#000';g.fillRect(0,y,t.width,2);y+=2}
+  tpscan.kapat();
+  if(ios&&pcAdres()){tpkuyruk=[];$('tplist').textContent='';tpdugme();pcSayfa(t);return}
+  if(window.Paylas){window.Paylas.fis('etiket-'+Date.now()+'.png',t.toDataURL('image/png').split(',')[1]);return}
+  await ready;
+  if(downloads)await downloads.save({filename:'etiket.png',data:await new Promise(ok=>t.toBlob(ok,'image/png'))});
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)tpscan.kapat();else if($('toplu').style.display!=='none')tpkamera()});
 // Sayım raporu: seçilen kategoriye göre liste ve toplam. '*' tümü demek.
 function rapor(bastan){
   const s=$('rpcat');
