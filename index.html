@@ -121,11 +121,36 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 </style>
 <h1>Satış</h1>
 <div id="brand" hidden></div>
-<section id="menu"><h2 id="mbrand">CeSapp</h2><button type="button" id="gosale" class="big">🛒 Satış</button><button type="button" id="tabset" class="big plain">⚙️ Ayarlar</button></section>
+<section id="menu"><h2 id="mbrand">CeSapp</h2><button type="button" id="gosale" class="big">🛒 Satış</button><button type="button" id="gostok" class="big">📦 Stok</button><button type="button" id="tabset" class="big plain">⚙️ Ayarlar</button></section>
 <nav class="pay" hidden><button type="button" id="gomenu" aria-label="Ana menü">☰</button><button id="tabpos" aria-pressed="true">Satış</button><button id="tabfiyat" aria-pressed="false">Fiyat gör</button><button id="tabhist" aria-pressed="false">Satışlar</button></nav>
+<section id="stok" hidden>
+<button type="button" id="stback">‹ Ana menü</button>
+<button type="button" id="gosayim" class="big">🔢 Sayım</button><button type="button" id="gorapor" class="big plain">📋 Sayım raporu</button>
+</section>
+<section id="sayim" hidden>
+<button type="button" id="syback">‹ Stok</button>
+<form id="syform"><input id="sycode" placeholder="Barkod" autocomplete="off" aria-label="Barkod"></form>
+<button type="button" id="sycam" class="wide main">Barkod okut</button>
+<div id="sybox" hidden style="height:120px;margin:0 0 6px;overflow:hidden;border-radius:8px;background:#000"><video id="syvideo" playsinline muted style="display:block;width:100%;height:100%;object-fit:cover"></video></div>
+<p id="symsg" role="status"></p>
+<p id="sysum"></p><div id="sylist"></div>
+</section>
+<section id="rapor" hidden>
+<button type="button" id="rpback">‹ Stok</button>
+<select id="rpcat" aria-label="Kategori" style="width:100%;margin:8px 0"></select>
+<div id="rplist"></div>
+<p id="rptotal" style="font-weight:bold;font-size:1.2em;text-align:right"></p>
+</section>
+<div id="sydlg" hidden style="position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px"><div role="dialog" style="background:Canvas;color:CanvasText;border-radius:12px;padding:16px;width:100%;max-width:420px;max-height:90%;overflow:auto"><div id="sybody"></div></div></div>
 <section id="set" hidden>
 <button type="button" id="sback">‹ Ana menü</button>
 <a id="apk" class="btn apk" href="satis.apk" download="satis.apk">Android uygulamasını indir (APK) · Sürüm <span id="apkver"></span> <span id="apkyeni" hidden>● Güncelle</span></a>
+<button type="button" id="kopen" class="wide nav"><span>🗂️ Kategoriler</span><span>›</span></button>
+<div id="kpage" hidden>
+<button type="button" id="kback">‹ Ayarlar</button>
+<button type="button" id="kadd" class="wide main">Kategori ekle</button>
+<div id="klist"></div>
+</div>
 <button type="button" id="fopen" class="wide nav">⚡ Hızlı satış <span>›</span></button>
 <button type="button" id="topen" class="wide nav"><span>🎨 Tema</span><span>›</span></button>
 <div id="tpage" hidden>
@@ -626,7 +651,7 @@ if(window.Android){
   $('apk').href=SITE+'satis.apk';$('apk').hidden=true;
   fetch(SITE+'surum.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{
     if(!v.surum||v.surum===APK_SURUM)return;
-    apkEski=true;apkDurum();$('apkyeni').textContent='● Güncelle ('+v.surum+')';$('apk').hidden=['lpage','zpage','fpage','dpage','tpage','mpage','rpage','upage'].some(id=>!$(id).hidden);
+    apkEski=true;apkDurum();$('apkyeni').textContent='● Güncelle ('+v.surum+')';$('apk').hidden=['kpage','lpage','zpage','fpage','dpage','tpage','mpage','rpage','upage'].some(id=>!$(id).hidden);
   }).catch(()=>{});
 }
 $('apk').addEventListener('click',()=>{try{localStorage.setItem('apkSurum',APK_SURUM)}catch(e){}apkDurum()});
@@ -1024,12 +1049,13 @@ $('gosale').onclick=()=>tab('pos');
 $('gomenu').onclick=$('sback').onclick=()=>tab('menu');
 // Ayarlar içindeki Hızlı satış sayfası
 function setPage(page){
-  for(const id of ['lpage','zpage','fpage','dpage','tpage','mpage','rpage','upage'])$(id).hidden=id!==page;
-  $('fopen').hidden=$('dopen').hidden=$('topen').hidden=$('mopen').hidden=$('ropen').hidden=$('uopen').hidden=$('zopen').hidden=$('lopen').hidden=!!page;
+  for(const id of ['kpage','lpage','zpage','fpage','dpage','tpage','mpage','rpage','upage'])$(id).hidden=id!==page;
+  $('kopen').hidden=$('fopen').hidden=$('dopen').hidden=$('topen').hidden=$('mopen').hidden=$('ropen').hidden=$('uopen').hidden=$('zopen').hidden=$('lopen').hidden=!!page;
   $('apk').hidden=!!page||(!!window.Android&&!apkEski);
   $('sback').hidden=!!page;
   if(page==='fpage'){$('fmsg').textContent='';favList();favSearch()}
   scrollTo(0,0);
+  if(page==='kpage')klist();
 }
 function setCols(n){$('quick').dataset.cols=$('colpick').value=n}
 $('colpick').onchange=()=>{setCols($('colpick').value);put('cols',Number($('colpick').value))};
@@ -1211,9 +1237,12 @@ $('report').onclick=async()=>{
 };
 // Telefonun geri tuşu: önce açık pencereyi kapatır, sonra bir önceki ekrana döner.
 window.geri=()=>{
+  if($('sydlg').style.display!=='none'){hide('sydlg');return}
+  if(!$('sayim').hidden||!$('rapor').hidden){stshow('stok');return}
+  if(!$('stok').hidden){stshow('');return}
   if(!$('confirm').hidden){$('confirm').hidden=true;return}
   if(!$('set').hidden){
-    if(['lpage','zpage','fpage','dpage','tpage','mpage','rpage','upage'].some(id=>!$(id).hidden))setPage();else tab('menu');
+    if(['kpage','lpage','zpage','fpage','dpage','tpage','mpage','rpage','upage'].some(id=>!$(id).hidden))setPage();else tab('menu');
     return;
   }
   if($('pos').hidden){tab($('menu').hidden?'pos':'menu');return}
@@ -1235,6 +1264,107 @@ if(!window.Android){
     geri();
   });
 }
+// Stok sayımı ve kategoriler
+let counts=get('sayim',[]),cats=get('kategoriler',[]);
+const syscan=new Okuyucu($('syvideo'));
+let syopening=false,sykamera=false;
+// Kayıttan sonra sıradaki barkod için hazır ol: kamera kullanıldıysa yeniden açılır.
+function syhazir(){if(sykamera)$('sycam').click();else $('sycode').focus()}
+const sysay=t=>$('symsg').textContent=t;
+const qtxt=n=>String(n).replace('.',',');
+const hide=id=>$(id).style.display='none';
+const btn=(text,run,cls='wide')=>{const b=el('button',text,cls);b.type='button';b.onclick=run;return b};
+function dlg(...parts){const c=$('sybody');c.textContent='';c.append(...parts);$('sydlg').hidden=false;$('sydlg').style.display='flex'}
+hide('sydlg');
+function sure(text,yes,no){dlg(el('p',text),btn('Onayla',()=>{hide('sydlg');yes()},'wide main'),btn('Vazgeç',()=>{hide('sydlg');if(no)no()}))}
+function input(value,label,mode){const i=el('input');i.value=value;i.setAttribute('aria-label',label);i.placeholder=label;if(mode)i.inputMode=mode;i.style.width='100%';return i}
+function catSelect(value){const s=el('select');s.setAttribute('aria-label','Kategori');s.style.width='100%';for(const c of ['',...new Set([...cats,value].filter(Boolean))]){const o=el('option',c||'Kategori seçilmedi');o.value=c;s.append(o)}s.value=value;return s}
+function sysave(next){if(put('sayim',next)){counts=next;sylist();return true}sysay('Telefona kaydedilemedi.');return false}
+// item: yeni ya da düzenlenen kayıt
+function syedit(item,old,draft){
+  const q=input(draft?draft.qty:old?qtxt(old.qty):'','Adet','decimal'),s=catSelect(draft?draft.cat:old?item.cat:cats.includes(get('sonkat',''))?get('sonkat',''):''),err=el('p','');
+  const kaydet=onayli=>{
+    const n=Number(q.value.trim().replace(',','.'));
+    if(!q.value.trim()||!(n>=0)||!isFinite(n)){err.textContent='Geçerli bir adet gir.';return}
+    const same=counts.find(x=>x!==old&&x.code===item.code&&x.cat===s.value);
+    const total=Math.round((n+(same?same.qty:0))*1000)/1000;
+    const yaz=()=>{const rec={...item,qty:total,cat:s.value},next=counts.filter(x=>x!==same&&x!==old);next.unshift(rec);hide('sydlg');if(sysave(next)){if(!old)put('sonkat',s.value);sysay('Kaydedildi: '+item.name+' · '+qtxt(total)+' adet');if(!old){const m=$('symsg').textContent;syhazir();setTimeout(()=>sysay(m+' · sıradakini okut'),600)}}};
+    if(!onayli){yaz();return}
+    sure(item.name+' · adet: '+qtxt(total)+(same?' (listede '+qtxt(same.qty)+' vardı, üzerine eklenecek)':'')+(s.value?' · '+s.value:'')+'. Kaydedilsin mi?',yaz,()=>syedit(item,old,{qty:q.value,cat:s.value}));
+    $('sybody').querySelector('button').focus();
+  };
+  const save=btn('Kaydet',()=>kaydet(true),'wide main');
+  const parts=[el('b',item.name),el('p','Fiyat: '+tl(item.price)),q,s,err,save];
+  if(old)parts.push(btn('Sil',()=>sure(old.name+' listeden silinsin mi?',()=>sysave(counts.filter(x=>x!==old)),()=>syedit(item,old))));
+  parts.push(btn('Vazgeç',()=>hide('sydlg')));
+  q.enterKeyHint='done';q.onkeydown=s.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();kaydet(false)}};
+  dlg(...parts);q.focus();
+}
+function sylook(code){
+  if($('sydlg').style.display!=='none')return;
+  code=code.trim();let key=find(code);
+  if(!key){const z=scale(code);if(z)key=z.key}
+  if(!key){sysay('Ürün bulunamadı: '+code);tone(220,0,.3);return}
+  const ekli=counts.filter(x=>x.code===key);
+  if(ekli.length){sysay('⚠️ Bu ürün ekli: '+ekli[0].name+' · '+ekli.map(x=>qtxt(x.qty)+' adet'+(x.cat?' ('+x.cat+')':'')).join(', '));tone(220,0,.3);return}
+  tone(1200,0,.1);sycamOff();sysay('');
+  syedit({code:key,name:products.get(key)[0],price:priceOf(key),cat:''});
+}
+function sylist(){
+  const box=$('sylist');box.textContent='';
+  $('sysum').textContent=counts.length?counts.length+' kalem sayıldı':'Henüz sayılan ürün yok.';
+  for(const x of counts)box.append(btn(x.name+' · '+qtxt(x.qty)+' adet · '+tl(x.price)+(x.cat?' · '+x.cat:''),()=>syedit(x,x)));
+}
+// Sayım raporu: seçilen kategoriye göre liste ve toplam. '*' tümü demek.
+function rapor(bastan){
+  const s=$('rpcat');
+  if(bastan){s.textContent='';for(const [v,t] of [['*','Tümü'],...[...new Set([...cats,...counts.map(x=>x.cat)].filter(Boolean))].map(c=>[c,c]),['','Kategori seçilmedi']]){const o=el('option',t);o.value=v;s.append(o)}s.value='*'}
+  const list=counts.filter(x=>s.value==='*'||x.cat===s.value),box=$('rplist');box.textContent='';
+  const table=el('table');table.style.cssText='width:100%;border-collapse:collapse;font-size:.9em';
+  const row=(cells,tag)=>{const tr=el('tr');cells.forEach((c,i)=>{const td=el(tag,c);td.style.cssText='padding:6px 3px;border-bottom:1px solid #8884;text-align:'+(i?'right':'left');tr.append(td)});table.append(tr)};
+  row(['Ürün','Miktar','Birim fiyat','Toplam'],'th');
+  let sum=0;
+  for(const x of list){const t=round(x.qty*x.price);sum+=t;row([x.name,qtxt(x.qty),tl(x.price),tl(t)],'td')}
+  box.append(list.length?table:el('p','Bu seçimde sayılan ürün yok.'));
+  $('rptotal').textContent='Toplam tutar: '+tl(sum);
+}
+$('rpcat').onchange=()=>rapor();
+$('gorapor').onclick=()=>stshow('rapor');
+$('rpback').onclick=()=>stshow('stok');
+function sycamOff(){syscan.kapat();syopening=false;$('sybox').hidden=true;$('sycam').textContent='Barkod okut'}
+$('sycam').onclick=async()=>{
+  sykamera=!(syopening||syscan.acik);
+  if(syopening||syscan.acik){sycamOff();sysay('');return}
+  syopening=true;$('sybox').hidden=false;$('sycam').textContent='Kamerayı kapat';sysay('Kamera açılıyor…');
+  try{const ok=await syscan.ac(sylook,()=>{sycamOff();sysay('Kamera kapandı.')});if(!ok)return;syopening=false;sysay('Barkodu kameraya göster.')}
+  catch(e){sycamOff();sysay(KAMERA_HATA[e.name]||'Kamera açılamadı.')}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(syopening||syscan.acik))sycamOff()});
+$('syform').onsubmit=e=>{e.preventDefault();const v=$('sycode').value.trim();if(v){$('sycode').value='';$('sycode').blur();sykamera=false;sylook(v)}};
+function stshow(id){document.title=id?'Stok':'menu';$('menu').hidden=!!id;$('stok').hidden=id!=='stok';$('sayim').hidden=id!=='sayim';$('rapor').hidden=id!=='rapor';if(id==='rapor')rapor(true);sycamOff();if(id==='sayim'){sysay('');sylist()}scrollTo(0,0)}
+$('gostok').onclick=$('syback').onclick=()=>stshow('stok');
+$('gosayim').onclick=()=>stshow('sayim');
+$('stback').onclick=()=>stshow('');
+function catSave(next){if(put('kategoriler',next)){cats=next;klist()}}
+function catEdit(old,draft){
+  const i=input(draft??old??'','Kategori adı'),err=el('p','');
+  dlg(el('b',old?'Kategoriyi düzenle':'Kategori ekle'),i,err,btn('Kaydet',()=>{
+    const v=i.value.trim();
+    if(!v||(v!==old&&cats.includes(v))){err.textContent=v?'Bu kategori zaten var.':'Ad boş olamaz.';return}
+    sure('“'+v+'” kaydedilsin mi?',()=>{
+      if(old&&sysave(counts.map(x=>x.cat===old?{...x,cat:v}:x))){if(get('sonkat','')===old)put('sonkat',v);catSave(cats.map(c=>c===old?v:c))}
+      else if(!old)catSave([...cats,v]);
+    },()=>catEdit(old,v));
+  },'wide main'),...(old?[btn('Sil',()=>sure('“'+old+'” silinsin mi? Sayılan ürünler listede kalır.',()=>catSave(cats.filter(x=>x!==old)),()=>catEdit(old)))]:[]),btn('Vazgeç',()=>hide('sydlg')));
+  i.focus();
+}
+function klist(){
+  const box=$('klist');box.textContent='';
+  for(const c of cats)box.append(btn(c,()=>catEdit(c)));
+}
+$('kopen').onclick=()=>setPage('kpage');
+$('kback').onclick=()=>setPage();
+$('kadd').onclick=()=>catEdit();
 })();
 </script>
 
