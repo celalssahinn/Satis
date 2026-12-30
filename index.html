@@ -148,7 +148,7 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 <div style="height:120px;margin:8px 0;overflow:hidden;border-radius:8px;background:#000"><video id="tpvideo" playsinline muted style="display:block;width:100%;height:100%;object-fit:cover"></video></div>
 <form id="tpform"><input id="tpcode" placeholder="Barkod" autocomplete="off" aria-label="Barkod" style="width:100%"></form>
 <p id="tpmsg" role="status" style="font-size:1.3em;font-weight:bold"></p>
-<button type="button" id="tpok" class="wide main" hidden>Tamam</button>
+<button type="button" id="tpok" class="wide main" hidden>OK</button>
 <button type="button" id="tpbas" class="wide main" hidden></button>
 <div id="tplist"></div>
 </div>
@@ -1358,17 +1358,20 @@ function sylist(){
 }
 // Toplu etiket. Android'de her okutma hemen basılır; iPhone'da sayfa PC'ye doğrudan
 // gönderemediği için etiketler biriktirilip tek seferde basılır.
-const tpscan=new Okuyucu($('tpvideo')),tphemen=!!window.Paylas&&!!pcAdres();
+const tpscan=new Okuyucu($('tpvideo')),tpadres=()=>window.Paylas?'http://'+pcAdres():'https://'+pcAdres().split(':')[0]+':8788';
+let tphemen=false;
+// PC'ye doğrudan ulaşılabiliyorsa her okutma hemen basılır, yoksa etiketler biriktirilir.
+const tpdene=()=>new Promise(ok=>{if(!pcAdres()){ok(false);return}if(window.Paylas){ok(true);return}const x=new XMLHttpRequest();x.open('GET',tpadres()+'/');x.timeout=4000;x.onload=()=>ok(x.status===200);x.onerror=x.ontimeout=()=>ok(false);x.send()});
 let tpbekle=false,tpkuyruk=[],tpzincir=Promise.resolve();
 const tpsay=t=>$('tpmsg').textContent=t;
 const tpsatir=t=>{const p=el('p',t);$('tplist').prepend(p);return p};
-function tpgonder(c){return new Promise((ok,hata)=>c.toBlob(govde=>{const x=new XMLHttpRequest();x.open('POST','http://'+pcAdres()+'/yazdir');x.timeout=15000;x.onload=()=>x.responseText.startsWith('Hata')?hata(new Error(x.responseText)):ok();x.onerror=x.ontimeout=()=>hata(new Error('PC’ye ulaşılamadı'));x.send(new Blob([govde],{type:'text/plain'}))},'image/png'))}
+function tpgonder(c){return new Promise((ok,hata)=>c.toBlob(govde=>{const x=new XMLHttpRequest();x.open('POST',tpadres()+'/yazdir');x.timeout=15000;x.onload=()=>x.responseText.startsWith('Hata')?hata(new Error(x.responseText)):ok();x.onerror=x.ontimeout=()=>hata(new Error('PC’ye ulaşılamadı'));x.send(new Blob([govde],{type:'text/plain'}))},'image/png'))}
 function tpdugme(){$('tpbas').hidden=!tpkuyruk.length;$('tpbas').textContent='Hepsini yazdır ('+tpkuyruk.length+')'}
 function tpoku(code){
   if(tpbekle)return;
   code=code.trim();let key=find(code);
   if(!key){const z=scale(code);if(z)key=z.key}
-  if(!key){tpbekle=true;tpsay('Ürün bulunamadı: '+code);tone(220,0,.3);$('tpok').hidden=false;return}
+  if(!key){tpbekle=true;tpsay('Bu ürün kayıtlı değil: '+code);tone(220,0,.3);$('tpok').hidden=false;return}
   if(!tphemen&&tpkuyruk.length>=20){tpsay('20 etiket birikti. Önce yazdır.');return}
   tone(1200,0,.1);
   const ad=products.get(key)[0],c=payli(labelImage(key,1));
@@ -1382,7 +1385,8 @@ async function tpkamera(){
   try{await tpscan.ac(tpoku,()=>tpsay('Kamera kapandı.'))}
   catch(e){tpsay(KAMERA_HATA[e.name]||'Kamera açılamadı.')}
 }
-$('tpac').onclick=()=>{fcamOff();tpbekle=false;$('tpok').hidden=true;$('toplu').style.display='block';tpsay('Okut');tpdugme();tpkamera()};
+$('tpac').onclick=async()=>{fcamOff();tpbekle=false;$('tpok').hidden=true;$('toplu').style.display='block';tpbekle=true;tpsay('Bağlanılıyor…');tpdugme();await tpkamera();
+  tphemen=await tpdene();tpbekle=false;tpsay(tphemen?'Okut':'Okut (PC’ye doğrudan bağlanılamadı, etiketler birikecek)')};
 $('tpkapat').onclick=tpkapa;
 $('tpok').onclick=()=>{tpbekle=false;$('tpok').hidden=true;tpsay('Okut')};
 $('tpform').onsubmit=e=>{e.preventDefault();const v=$('tpcode').value.trim();if(v){$('tpcode').value='';tpoku(v)}};
