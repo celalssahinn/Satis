@@ -233,6 +233,7 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 </div>
 <button type="button" id="adropen" class="wide nav"><span>📍 Adresler</span><span>›</span></button>
 <div id="adrpage" hidden>
+<button type="button" id="adristek" style="float:right;width:auto" hidden>İstekler</button>
 <button type="button" id="adrback">‹ Ayarlar</button>
 <button type="button" id="adradd" class="wide main">Adres ekle</button>
 <div id="adrlist"></div>
@@ -1185,7 +1186,7 @@ function setPage(page){
   if(page==='fpage'){$('fmsg').textContent='';favList();favSearch()}
   scrollTo(0,0);
   if(page==='kpage')klist();
-  if(page==='adrpage')adrciz();
+  if(page==='adrpage'){adrciz();$('adristek').hidden=!aktif?.y;if(aktif?.y)istekYukle()}
 }
 function setCols(n){$('quick').dataset.cols=$('colpick').value=n}
 $('colpick').onchange=()=>{setCols($('colpick').value);put('cols',Number($('colpick').value))};
@@ -1602,7 +1603,7 @@ function adrsec(secili=''){
   const liste=el('div',''),err=el('p',''),alt=el('div','');
   liste.style.cssText='max-height:45vh;overflow:auto';
   alt.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px';
-  const ciz=()=>{liste.textContent='';for(const a of adrsirali())liste.append(btn((a===secili?'✓ ':'')+a,()=>{secili=a;err.textContent='';const y=liste.scrollTop;ciz();liste.scrollTop=y},a===secili?'wide main':'wide'))};
+  const ciz=()=>{liste.textContent='';for(const a of [...new Set([...(secili?[secili]:[]),...adrsirali()])])liste.append(btn((a===secili?'✓ ':'')+a,()=>{secili=a;err.textContent='';const y=liste.scrollTop;ciz();liste.scrollTop=y},a===secili?'wide main':'wide'))};
   const ode=tur=>()=>{if(!secili){err.textContent='Önce adres seç.';return}const v=secili;hide('sydlg');sure(tl(sum())+' · '+tur+' · Adres: '+v+'. Sipariş kaydedilsin mi?',()=>finish(tur,{address:v}),()=>adrsec(v))};
   ciz();
   alt.append(btn('KART',ode('Kart'),'big'),btn('NAKİT',ode('Nakit'),'big'),btn('➕ Yeni adres',()=>adrform(null,v=>adrsec(v),()=>adrsec(secili))),btn('Vazgeç',()=>hide('sydlg')));
@@ -1615,6 +1616,8 @@ function adrform(old,sonra,geri,taslak){
     if(!v){err.textContent='Adres boş olamaz.';return}
     if(v!==old&&adresler.includes(v)){err.textContent='Bu adres zaten kayıtlı.';return}
     const yaz=()=>{hide('sydlg');if(adrkaydet(old?adresler.map(a=>a===old?v:a):[...adresler,v])&&sonra)sonra(v)};
+    // Yönetici olmayanın yeni adresi listeye girmez, onay isteği olarak gider.
+    if(!old&&!aktif?.y){hide('sydlg');istekEkle(v);if(sonra)sonra(v);return}
     if(sonra)yaz();else sure('“'+v+'” kaydedilsin mi?',yaz,()=>adrform(old,sonra,geri,v));
   },'wide main');
   i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();kaydet.click()}};
@@ -1622,6 +1625,48 @@ function adrform(old,sonra,geri,taslak){
   i.focus();
 }
 function adrciz(){const box=$('adrlist');box.textContent='';for(const a of adrsirali())box.append(btn(a,()=>adrform(a)))}
+// Adres istekleri: /urunler/adresistek
+function istekEkle(a){
+  put('istekkuyruk',[...get('istekkuyruk',[]),{id:Date.now()+'-'+Math.random().toString(36).slice(2,8),a,kim:aktif?.mail||'',z:Date.now()}]);
+  istekGonder();
+}
+let istekSurer=false;
+async function istekGonder(){
+  if(istekSurer||!cevrimici()||aktif.y)return;
+  istekSurer=true;
+  try{
+    for(let x;(x=get('istekkuyruk',[])[0]);){
+      await bistek('/adresistek/'+x.id,'PUT',{a:x.a,kim:x.kim,z:x.z});
+      put('istekkuyruk',get('istekkuyruk',[]).filter(y=>y.id!==x.id));
+    }
+  }catch(e){bdurum('Adres isteği gönderilemedi: '+bhata(e))}finally{istekSurer=false}
+}
+let istekler=[];
+const istekSayi=()=>$('adristek').textContent='İstekler'+(istekler.length?' ('+istekler.length+')':'');
+async function istekYukle(){
+  try{istekler=Object.entries(await bistek('/adresistek')||{}).map(([id,x])=>({id,...x}));istekSayi();return true}catch(e){bdurum('İstekler alınamadı: '+bhata(e));return false}
+}
+async function istekSil(x){
+  try{await bistek('/adresistek/'+x.id,'DELETE');istekler=istekler.filter(y=>y!==x);istekSayi();istekListe()}catch(e){hide('sydlg');say('İstek silinemedi: '+bhata(e))}
+}
+function istekListe(){
+  const liste=el('div','');liste.style.cssText='max-height:55vh;overflow:auto';
+  for(const x of istekler)liste.append(btn(x.a+(x.kim?' · '+x.kim:''),()=>istekForm(x)));
+  dlg(el('b','Adres istekleri'),istekler.length?liste:el('p','Bekleyen istek yok.'),btn('Kapat',()=>hide('sydlg')));
+}
+function istekForm(x){
+  const i=input(x.a,'Adres'),err=el('p','');i.maxLength=120;
+  dlg(el('b','Adres isteği'),i,err,
+    btn('Onayla ve ekle',()=>{
+      const v=i.value.trim();
+      if(!v){err.textContent='Adres boş olamaz.';return}
+      if(!adresler.includes(v)&&!adrkaydet([...adresler,v]))return;
+      istekSil(x);
+    },'wide main'),
+    btn('Reddet',()=>sure('“'+x.a+'” isteği silinsin mi?',()=>istekSil(x),()=>istekForm(x))),
+    btn('Geri',istekListe));
+}
+$('adristek').onclick=async()=>{if(await istekYukle())istekListe();else say('İstekler alınamadı. İnternet ve veritabanı kurallarını kontrol et.')};
 $('adropen').onclick=()=>setPage('adrpage');
 $('adrback').onclick=()=>setPage();
 $('adradd').onclick=()=>adrform();
@@ -1754,6 +1799,7 @@ function ayarBirlestir(yerel,taban,sunucu,yonetici){
 let ayarSira=Promise.resolve();
 function ayarEsitle(){const is=ayarSira.then(ayarEsitle_);ayarSira=is.catch(()=>{});return is}
 async function ayarEsitle_(){
+  await istekGonder();
   const ham=await bistek('/ayar'),sunucu=ham?JSON.parse(ham):null,yon=!!aktif.y;
   if(!sunucu&&!yon)return;
   const yerel=ayarYerel(),taban=ayarTaban(),son={};
@@ -1793,7 +1839,7 @@ async function bulutGonder(){
   if(aktif.y&&get('btam',false)){
     if(!products.size)return;
     const surum=Date.now();put('btam',false);put('bkuyruk',[]);
-    try{await bistek('','PUT',{surum,ayar:JSON.stringify(ayarYerel()),ana:JSON.stringify([...products].map(([k,p])=>[k,p[0],priceOf(k)]))})}catch(e){put('btam',true);throw e}
+    try{await bistek('','PATCH',{degisen:null,surum,ayar:JSON.stringify(ayarYerel()),ana:JSON.stringify([...products].map(([k,p])=>[k,p[0],priceOf(k)]))})}catch(e){put('btam',true);throw e}
     put('bsurum',surum);put('ayartaban',ayarYerel());
   }
   const kuyruk=get('bkuyruk',[]).filter(k=>products.has(k));
