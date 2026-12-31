@@ -42,6 +42,10 @@ h1{display:none}button{min-height:44px}
 .dock{position:sticky;bottom:0;background:var(--bg);padding-top:8px;padding-bottom:8px;border-top:1px solid var(--line);margin-top:12px}
 #bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.big.plain{background:var(--card);color:var(--fg);border:1px solid var(--line)}
 nav.pay{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}nav.pay button{padding-left:2px;padding-right:2px;font-size:14px}
+#fcard:empty{display:none}
+#frow{flex-direction:column;align-items:stretch}
+#frow>*{width:100%;flex:none}
+#fcam{font-size:24px;font-weight:700;padding:20px}
 #fcard{text-align:center;background:var(--card);border:2px solid var(--accent);border-radius:8px;padding:16px;margin-top:8px}#fcard b{display:block;font-size:20px;overflow-wrap:anywhere}#fcard strong{display:block;font-size:clamp(40px,15vw,72px);color:var(--accent);font-variant-numeric:tabular-nums}#fcard small{opacity:.7}
 #fstrip{position:relative;height:170px;margin:8px 0;overflow:hidden;border-radius:8px;background:#000}#fstrip video{width:100%;height:100%;object-fit:cover}.wide{display:block;width:100%;text-align:left;margin-bottom:6px}#fnew input{margin-bottom:8px}
 #apkyeni{color:#e5322b}
@@ -116,12 +120,50 @@ body.sale>nav{margin-bottom:6px;flex:none}body.sale>nav button{min-height:36px;p
 #more .btn{text-align:center;min-height:44px;box-sizing:border-box}
 nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 #menu:not([hidden]){display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:calc(100dvh - 48px);max-width:420px;margin:0 auto}
+#giris{position:fixed;inset:0;z-index:100;overflow:auto;display:flex;padding:24px 20px;box-sizing:border-box;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 22%,var(--bg)),var(--bg) 55%)}
+#gform{width:100%;max-width:380px;margin:auto}
+.glogo{width:76px;height:76px;margin:0 auto 12px;border-radius:22px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 40%,transparent)}
+#gmarka{margin:0;text-align:center;font-size:28px;color:var(--accent);overflow-wrap:anywhere}
+.galt{text-align:center;margin:4px 0 20px;opacity:.7}
+.gkart{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.gkart>label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+#giris input:not([type=checkbox]){width:100%;min-height:50px;padding:12px 14px;margin-bottom:14px;border-radius:12px;background:var(--bg)}
+#giris input:focus{outline:2px solid var(--accent);border-color:transparent}
+.gsatir{position:relative}#giris .gsatir input{padding-right:84px}
+#ggoster[aria-pressed=true]{background:none;color:var(--accent)}
+#ggoster{position:absolute;right:4px;top:3px;border:0;background:none;color:var(--accent);font-size:14px;font-weight:700}
+.gara{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}
+.gara label{display:flex;align-items:center;gap:8px;min-height:44px}
+#giris .gara input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+#gunuttum{border:0;background:none;padding:10px 0;color:var(--accent);font-size:14px;font-weight:700}
+#gmsg{margin:8px 0;padding:10px 12px;border-radius:10px;font-size:14px;background:color-mix(in srgb,var(--accent) 14%,var(--card));overflow-wrap:anywhere}#gmsg:empty{display:none}
+#ggir{width:100%;min-height:54px;margin-top:6px;border:0;border-radius:12px;background:var(--accent);color:var(--bg);font-size:18px;font-weight:700}
+#ggir:active{opacity:.8}
+#kul{max-width:460px;margin:0 auto}.kust{color:var(--accent);text-align:center}
+#kuladd,.kana{display:block;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--accent);color:var(--bg);font-weight:700}
+#kuladd{margin:8px 0 16px}
+.kkart{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.kkart b{display:block;overflow-wrap:anywhere}.kkart small{opacity:.7}
+.kharf{width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.kalt{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.kalt button{min-height:46px;font-size:14px}
+.kiki,.ksil{display:block;width:100%;min-height:46px;border-radius:12px;font-weight:700}.ksil{color:#d9534f;border-color:#d9534f}
+.kbos{text-align:center;opacity:.7;padding:24px 0}.kbaslik{display:block;font-size:20px;color:var(--accent)}
+.kmail{display:block;overflow-wrap:anywhere;opacity:.7}.khata{color:#d9534f;margin:0}.khata:empty{display:none}
+.kalan>span{display:block;font-size:13px;font-weight:700;margin:10px 0 6px}#sybody .kalan input{min-height:48px;border-radius:12px;margin:0}
+.ksifre{position:relative}#sybody .ksifre input{padding-right:84px}.kgoster{position:absolute;right:4px;top:2px;border:0;background:none;color:var(--accent);font-weight:700;font-size:14px}
+#sybody .kana,#sybody .kiki,#sybody .ksil{margin-top:10px}
+.yliste{max-height:48vh;overflow:auto;margin-top:8px}.yliste label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--line)}
+#sybody .yliste input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent)}
+#bdurum{text-align:center;margin:0;font-size:14px}#bdurum:empty{display:none}
+#bulut{margin-bottom:12px;padding:14px}#bulut label{display:block;font-size:13px;margin-top:8px}#bulut input{margin:4px 0 0}#bulut button{margin-top:8px}
 #mbrand{text-align:center;font-size:28px;color:var(--accent);margin:0 0 16px;overflow-wrap:anywhere}
+#gcikis{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 16px;border-radius:24px;font-weight:700;color:var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.15)}
+#menu:not([hidden]){padding-bottom:64px;box-sizing:border-box}
 #menu .big{min-height:96px;font-size:26px}
 </style>
 <h1>Satış</h1>
 <div id="brand" hidden></div>
-<section id="menu"><h2 id="mbrand">CeSapp</h2><button type="button" id="gosale" class="big">🛒 Satış</button><button type="button" id="gostok" class="big">📦 Stok</button><button type="button" id="tabset" class="big plain">⚙️ Ayarlar</button></section>
+<section id="menu"><h2 id="mbrand">CeSapp</h2><button type="button" id="gosale" class="big">🛒 Satış</button><button type="button" id="gostok" class="big">📦 Stok</button><button type="button" id="gokul" class="big" hidden>👤 Kullanıcılar</button><button type="button" id="tabset" class="big plain">⚙️ Ayarlar</button><button type="button" id="bguncelle" class="big plain">🔄 Veritabanını güncelle</button><p id="bdurum" role="status"></p><button type="button" id="gcikis" aria-label="Çıkış yap"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Çıkış</button></section>
 <nav class="pay" hidden><button type="button" id="gomenu" aria-label="Ana menü">☰</button><button id="tabpos" aria-pressed="true">Satış</button><button id="tabfiyat" aria-pressed="false">Fiyat gör</button><button id="tabhist" aria-pressed="false">Satışlar</button></nav>
 <section id="stok" hidden>
 <button type="button" id="stback">‹ Ana menü</button>
@@ -152,6 +194,27 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 <button type="button" id="tpbas" class="wide main" hidden></button>
 <div id="tplist"></div>
 </div>
+<div id="giris">
+<form id="gform" novalidate>
+<div class="glogo" aria-hidden="true">🛒</div>
+<h2 id="gmarka">CeSapp</h2>
+<p class="galt">Devam etmek için giriş yap</p>
+<div class="gkart">
+<label for="gmail">E-posta</label>
+<input id="gmail" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ornek@eposta.com">
+<label for="gsifre">Şifre</label>
+<div class="gsatir"><input id="gsifre" type="password" autocomplete="current-password" placeholder="Şifren"><button type="button" id="ggoster" aria-pressed="false">Göster</button></div>
+<input id="gsifre2" type="password" autocomplete="new-password" placeholder="Şifreyi tekrar yaz" aria-label="Şifre tekrar" hidden>
+<div class="gara"><label><input type="checkbox" id="ghatirla"> Beni hatırla</label><button type="button" id="gunuttum">Şifremi unuttum</button></div>
+<p id="gmsg" role="alert"></p>
+<button type="submit" id="ggir">Giriş yap</button>
+</div></form></div>
+<section id="kul" hidden>
+<button type="button" id="kulback">‹ Ana menü</button>
+<h2 class="kust">👥 Kullanıcılar</h2>
+<button type="button" id="kuladd">➕ Kullanıcı ekle</button>
+<div id="kullist"></div>
+</section>
 <div id="sydlg" hidden style="position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px"><div role="dialog" style="background:Canvas;color:CanvasText;border-radius:12px;padding:16px;width:100%;max-width:420px;max-height:90%;overflow:auto"><div id="sybody"></div></div></div>
 <section id="set" hidden>
 <button type="button" id="sback">‹ Ana menü</button>
@@ -161,6 +224,12 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 <button type="button" id="kback">‹ Ayarlar</button>
 <button type="button" id="kadd" class="wide main">Kategori ekle</button>
 <div id="klist"></div>
+</div>
+<button type="button" id="adropen" class="wide nav"><span>📍 Adresler</span><span>›</span></button>
+<div id="adrpage" hidden>
+<button type="button" id="adrback">‹ Ayarlar</button>
+<button type="button" id="adradd" class="wide main">Adres ekle</button>
+<div id="adrlist"></div>
 </div>
 <button type="button" id="fopen" class="wide nav">⚡ Hızlı satış <span>›</span></button>
 <button type="button" id="topen" class="wide nav"><span>🎨 Tema</span><span>›</span></button>
@@ -253,9 +322,19 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 <button type="button" id="dback">‹ Ayarlar</button>
 <h2>Veritabanı</h2>
 <p id="smsg" role="status"></p>
+<div id="bulut" class="gkart" hidden>
+<b>☁️ Online veritabanı</b>
+<p class="hint">Yalnızca barkod, ürün adı ve fiyat yüklenir.</p>
+<label>Veritabanı adresi<input id="burl" inputmode="url" autocapitalize="off" spellcheck="false"></label>
+<label>Online şifre (yönetici)<input id="bsifre" type="password" autocomplete="off"></label>
+<button type="button" id="bbaglan" class="kana">Bağlan</button>
+<button type="button" id="byukle" class="kiki" hidden>Telefondaki listeyi online'a yükle</button>
+<button type="button" id="bkes" class="ksil" hidden>Bağlantıyı kes</button>
+<p id="bmsg" role="status"></p>
+</div>
 <div id="dbbox">
 
-<p>.rar veya .bak dosyasını seç. Rar içindeki .bak kendiliğinden açılır. Dosya telefonundan dışarı gönderilmez.</p>
+<p>.rar veya .bak dosyasını seç. Rar içindeki .bak kendiliğinden açılır. Dosyanın kendisi telefonundan dışarı gönderilmez; online bağlantı açıksa yalnızca ürün listesi (barkod, ad, fiyat) yüklenir.</p>
 <input type="file" id="f" aria-label="Yedek dosyası">
 <p id="s" role="status">Henüz dosya seçilmedi.</p>
 <form id="pw" hidden><input id="pwd" type="password" placeholder="Rar şifresi" aria-label="Rar şifresi" autocomplete="off" required><button>Şifreyle aç</button></form>
@@ -288,7 +367,7 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 <p id="summary"></p><button id="report">Satışları indir</button><p id="rmsg" role="status"></p><div id="list"></div>
 </section>
 <section id="fiyat" hidden>
-<div class="row"><form id="fform"><input id="fcode" placeholder="Barkod veya ürün adı" autocomplete="off"></form><button id="fcam" class="main">Barkod okut</button></div>
+<div class="row" id="frow"><form id="fform"><input id="fcode" placeholder="Barkod veya ürün adı" autocomplete="off"></form><button id="fcam" class="main">📷 Barkod okut</button></div>
 <button type="button" id="tpac" class="wide">🏷️ Toplu etiket</button>
 <div id="fstrip" hidden><video id="fvideo" playsinline muted></video></div>
 <div id="fres"></div>
@@ -604,7 +683,7 @@ if(typeof document!=='undefined'){
 (()=>{
 const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){say('Telefona kaydedilemedi.');return false}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(k==='added'||k==='prices')bulutIzle(k,v);return true}catch(e){say('Telefona kaydedilemedi.');return false}};
 const say=t=>$('msg').textContent=t;
 const fmt=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const tl=n=>fmt(n)+' TL';
@@ -652,10 +731,11 @@ window.loadProducts=list=>{
   for(const [k,v] of products)if(old.has(k)&&old.get(k)[1]!==v[1])pdates.set(k,Date.now());
   put('pdates',[...pdates]);
   save(); count(); quick(); $('dbbox').open=false;
+  if(aktif?.y&&get('bulut',null)&&products.size){put('btam',true);bulutZamanla()}
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='5.0', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='5.1', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -664,7 +744,7 @@ if(window.Android){
   $('apk').href=SITE+'satis.apk';$('apk').hidden=true;
   fetch(SITE+'surum.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{
     if(!v.surum||v.surum===APK_SURUM)return;
-    apkEski=true;apkDurum();$('apkyeni').textContent='● Güncelle ('+v.surum+')';$('apk').hidden=['kpage','lpage','zpage','fpage','dpage','tpage','mpage','rpage','upage'].some(id=>!$(id).hidden);
+    apkEski=true;apkDurum();$('apkyeni').textContent='● Güncelle ('+v.surum+')';$('apk').hidden=['adrpage','kpage','lpage','zpage','fpage','dpage','tpage','mpage','rpage','upage'].some(id=>!$(id).hidden);
   }).catch(()=>{});
 }
 $('apk').addEventListener('click',()=>{try{localStorage.setItem('apkSurum',APK_SURUM)}catch(e){}apkDurum()});
@@ -696,7 +776,7 @@ function draw(){
   if(last)card.append(el('b',last.name),el('span',String(last.qty).replace('.',',')+' × '+tl(last.price)),el('strong',fmt(last.price*last.qty)));
   else card.append(el('b','Sıradaki ürünü okut'));
   $('pieces').textContent=cart.length?cart.length+' çeşit · '+String(round3(cart.reduce((a,x)=>a+Math.abs(x.qty),0))).replace('.',',')+' miktar':'';
-  const it=cart[sel]; $('edit').hidden=!it;
+  const it=cart[sel]; $('edit').hidden=!it;$('eprice').disabled=!izin('fiyatd');
   if(it){$('eqty').value=String(it.qty).replace('.',',');$('eprice').value=String(it.price).replace('.',',')}
   $('total').textContent=fmt(sum());
   $('mode').textContent=(returning?'ÜRÜN İADE':'PEŞİN SATIŞ')+(disc?' · %'+disc+' iskonto':'');
@@ -756,13 +836,14 @@ $('quickclose').onclick=()=>{panel(false);reveal()};
 const step=(n,i=sel)=>{const it=cart[i];if(!it)return;const s=it.qty<0?-1:1,q=round3(it.qty+n*s);if(q*s>0)it.qty=q;else{removeLine(it);return}draw()};
 // Sepetten satır silmek onay ister.
 function removeLine(it){
+  if(!izin('sil')){yetkiyok();return}
   confirmDelete('“'+it.name+'” sepetten silinsin mi?',()=>{const i=cart.indexOf(it);if(i<0)return;cart.splice(i,1);sel=-1;draw()});
 }
 $('del').onclick=()=>{if(cart[sel])removeLine(cart[sel])};
 // Elle yazılan miktar ve birim fiyat ancak Kaydet ile geçerli olur.
 $('esave').onclick=()=>{
   const it=cart[sel];if(!it)return;
-  const q=Math.abs(num($('eqty').value)),v=num($('eprice').value);
+  const q=Math.abs(num($('eqty').value)),v=izin('fiyatd')?num($('eprice').value):it.price;
   if(!(q>0&&v>=0)){say('Geçerli bir miktar ve fiyat yaz.');return}
   it.qty=q*(it.qty<0?-1:1);
   if(v!==it.price){it.price=v;if(!it.tutar){prices.set(it.code,v);put('prices',[...prices]);stamp(it.code);quick()}}
@@ -898,14 +979,14 @@ const ops={
   iskonto:()=>{if(cart.length)ask('İskonto yüzdesi yaz (0 ile 100 arası).',v=>{const n=num(v);if(!(n>=0&&n<=100)){say('0 ile 100 arasında bir sayı yaz.');return false}disc=n;draw()},{hint:'%',mode:'decimal'})},
   Nakit:()=>{if(cart.length)ask(tl(sum())+' nakit satış onaylansın mı?',()=>finish('Nakit'))},
   Kart:()=>{if(cart.length)ask(tl(sum())+' kart satış onaylansın mı?',()=>finish('Kart'))},
-  siparis:()=>{if(cart.length)ask('Sipariş adresini yaz.',v=>{if(!v){say('Adres yaz.');return false}
-    ask(tl(sum())+' sipariş kaydedilsin mi? Adres: '+v,()=>finish('Sipariş',{address:v}));return false},{hint:'Adres'})},
+  siparis:()=>{if(cart.length)adrsec('')},
   veresiye:()=>{if(cart.length)ask(tl(sum())+' veresiye yazılsın mı?',v=>{if(!v){say('Müşteri adı yaz.');return false}finish('Veresiye',{customer:v})},{hint:'Müşteri adı'})},
   parcali:()=>{if(!(cart.length&&sum()>0)){close();say('Sepet boş.')}else ask(tl(sum())+': nakit alınan tutarı yaz, kalanı karta yazılır.',v=>{const n=num(v),t=sum();if(!(n>0&&n<t)){say('0 ile toplam arasında bir tutar yaz.');return false}finish('Parçalı',{cash:n,card:round(t-n)})},{hint:'Nakit tutar',mode:'decimal'})}
 };
-document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>ops[b.dataset.op]());
+document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{const o=b.dataset.op;if((o==='iskonto'||o==='iade')&&!izin(o)){close();yetkiyok();return}ops[o]()});
 $('open').onclick=()=>{const show=$('more').hidden;close();$('more').hidden=!show;$('open').setAttribute('aria-expanded',show)};
 $('cancel').onclick=()=>{
+  if(!izin('sil')){close();yetkiyok();return}
   const had=cart.length; cart=[];returning=false;draw();
   $('new').hidden=true;$('code').value='';$('hits').textContent='';
   say(had?'Satış temizlendi.':'');
@@ -937,7 +1018,7 @@ const fscanner=new Okuyucu($('fvideo'));
 let fopening=false;
 const fsay=t=>$('fstat').textContent=t;
 function fcard(...parts){const c=$('fcard');c.textContent='';c.append(...parts)}
-function fclear(){$('fcode').value='';$('fres').textContent='';fsay('');fcard(el('b','Ürünü okut veya adını yaz'))}
+function fclear(){$('fcode').value='';$('fres').textContent='';fsay('');fcard()}
 function fshow(key){
   const code=key.startsWith('OZEL-')?'Barkodsuz':key;
   fcard(el('b',products.get(key)[0]),el('strong',tl(priceOf(key))),el('small',code));
@@ -1044,7 +1125,7 @@ $('fform').onsubmit=e=>{
   if(!find(v)&&!/^\d+$/.test(v)){flist();fsay($('fres').childElementCount?'Listeden ürünü seç.':'Ürün bulunamadı.');return}
   flook(v);$('fcode').value='';
 };
-function fcamOff(){fscanner.kapat();fopening=false;$('fstrip').hidden=true;$('fcam').textContent='Barkod okut'}
+function fcamOff(){fscanner.kapat();fopening=false;$('fstrip').hidden=true;$('fcam').textContent='📷 Barkod okut'}
 $('fcam').onclick=async()=>{
   if(fopening||fscanner.acik){fcamOff();fsay('');return}
   fopening=true;$('fstrip').hidden=false;$('fcam').textContent='Kamerayı kapat';fsay('Kamera açılıyor…');
@@ -1060,7 +1141,7 @@ function history(){
   const day=new Date().toDateString();
   const list=sales.filter(x=>$('range').value==='all'||new Date(x.time).toDateString()===day);
   const of=p=>list.reduce((a,x)=>a+part(x,p),0);
-  $('summary').textContent=list.length+' satış, toplam '+tl(list.reduce((a,x)=>a+x.total,0))+'\nNakit: '+tl(of('Nakit'))+'\nKart: '+tl(of('Kart'))+'\nVeresiye: '+tl(of('Veresiye'))+'\nSipariş: '+tl(of('Sipariş'));
+  $('summary').textContent=list.length+' satış, toplam '+tl(list.reduce((a,x)=>a+x.total,0))+'\nNakit: '+tl(of('Nakit'))+'\nKart: '+tl(of('Kart'))+'\nVeresiye: '+tl(of('Veresiye'))+'\nSipariş (Nakit/Kart içinde): '+tl(list.reduce((a,x)=>a+(x.address?x.total:0),0));
   const box=$('list'); box.textContent='';
   for(const x of [...list].reverse()){
     const d=el('details');
@@ -1072,7 +1153,14 @@ function history(){
   }
 }
 new ResizeObserver(()=>reveal()).observe($('list-area'));
+// Yetkiler. Yönetici her şeyi yapabilir; [anahtar, ad, yeni kullanıcıda açık mı]
+const YETKILER=[['pos','Satış ekranı',true],['fiyat','Fiyat gör',true],['hist','Satışlar listesi',true],['toplam','Satış toplamları ve indirme',false],['stok','Stok (sayım ve rapor)',true],['set','Ayarlar',true],['iskonto','İskonto yapma',true],['iade','Ürün iadesi',true],['sil','Satır silme ve satışı temizleme',true],['fiyatd','Satışta birim fiyat değiştirme',true]];
+var aktif;
+function yetkili(kayit,anahtar){return kayit?.yetki?.[anahtar]??YETKILER.find(x=>x[0]===anahtar)[2]}
+function izin(anahtar){return!aktif||aktif.y||yetkili(kullanicilar.find(k=>k.mail===aktif.mail),anahtar)}
+const yetkiyok=()=>say('Bu işlem için yetkin yok.');
 function tab(name){
+  if(name!=='menu'&&!izin(name))return;
   document.body.classList.toggle('sale',name==='pos');panel(false);
   $('menu').hidden=name!=='menu';document.title=name==='menu'?'menu':'Satış';document.querySelector('nav').hidden=name==='menu'||name==='set';$('brand').hidden=name==='menu'||!firm.name;
   for(const n of ['pos','fiyat','hist','set']){$(n).hidden=n!==name;$('tab'+n).setAttribute('aria-pressed',n===name)}
@@ -1089,13 +1177,14 @@ $('gosale').onclick=()=>tab('pos');
 $('gomenu').onclick=$('sback').onclick=()=>tab('menu');
 // Ayarlar içindeki Hızlı satış sayfası
 function setPage(page){
-  for(const id of ['kpage','lpage','zpage','fpage','dpage','tpage','mpage','rpage','upage'])$(id).hidden=id!==page;
-  $('kopen').hidden=$('fopen').hidden=$('dopen').hidden=$('topen').hidden=$('mopen').hidden=$('ropen').hidden=$('uopen').hidden=$('zopen').hidden=$('lopen').hidden=!!page;
+  for(const id of ['adrpage','kpage','lpage','zpage','fpage','dpage','tpage','mpage','rpage','upage'])$(id).hidden=id!==page;
+  $('adropen').hidden=$('kopen').hidden=$('fopen').hidden=$('dopen').hidden=$('topen').hidden=$('mopen').hidden=$('ropen').hidden=$('uopen').hidden=$('zopen').hidden=$('lopen').hidden=!!page;
   $('apk').hidden=!!page||(!!window.Android&&!apkEski);
   $('sback').hidden=!!page;
   if(page==='fpage'){$('fmsg').textContent='';favList();favSearch()}
   scrollTo(0,0);
   if(page==='kpage')klist();
+  if(page==='adrpage')adrciz();
 }
 function setCols(n){$('quick').dataset.cols=$('colpick').value=n}
 $('colpick').onchange=()=>{setCols($('colpick').value);put('cols',Number($('colpick').value))};
@@ -1277,13 +1366,14 @@ $('report').onclick=async()=>{
 };
 // Telefonun geri tuşu: önce açık pencereyi kapatır, sonra bir önceki ekrana döner.
 window.geri=()=>{
+  if(!$('kul').hidden&&$('sydlg').style.display==='none'){kulshow(false);return}
   if($('toplu').style.display!=='none'){tpkapa();return}
   if($('sydlg').style.display!=='none'){hide('sydlg');return}
   if(!$('sayim').hidden||!$('rapor').hidden){stshow('stok');return}
   if(!$('stok').hidden){stshow('');return}
   if(!$('confirm').hidden){$('confirm').hidden=true;return}
   if(!$('set').hidden){
-    if(['kpage','lpage','zpage','fpage','dpage','tpage','mpage','rpage','upage'].some(id=>!$(id).hidden))setPage();else tab('menu');
+    if(['adrpage','kpage','lpage','zpage','fpage','dpage','tpage','mpage','rpage','upage'].some(id=>!$(id).hidden))setPage();else tab('menu');
     return;
   }
   if($('pos').hidden){tab($('menu').hidden?'pos':'menu');return}
@@ -1396,7 +1486,7 @@ $('tpbas').onclick=async()=>{
   g.fillStyle='#fff';g.fillRect(0,0,t.width,t.height);let y=0;
   for(const c of tpkuyruk){g.drawImage(c,0,y);y+=c.height;g.fillStyle='#000';g.fillRect(0,y,t.width,2);y+=2}
   tpscan.kapat();
-  if(ios&&pcAdres()){tpkuyruk=[];$('tplist').textContent='';tpdugme();pcSayfa(t);return}
+  if(ios&&pcAdres()){const parcalar=tpkuyruk.map(c=>c.toDataURL('image/png').split(',')[1]);tpkuyruk=[];$('tplist').textContent='';tpdugme();location.href='http://'+pcAdres()+'/#'+parcalar.join(',');return}
   if(window.Paylas){window.Paylas.fis('etiket-'+Date.now()+'.png',t.toDataURL('image/png').split(',')[1]);return}
   await ready;
   if(downloads)await downloads.save({filename:'etiket.png',data:await new Promise(ok=>t.toBlob(ok,'image/png'))});
@@ -1479,6 +1569,295 @@ function klist(){
   const box=$('klist');box.textContent='';
   for(const c of cats)box.append(btn(c,()=>catEdit(c)));
 }
+// Kayıtlı adresler: A1, A2, B1 gibi kodlular üstte, diğerleri altta; her grup A'dan Z'ye.
+let adresler=get('adresler',[]);
+const adrsirali=()=>{const grup=a=>/^[ab]\s*[-.\/]?\s*\d/i.test(a)?0:1;return[...adresler].sort((a,b)=>grup(a)-grup(b)||a.localeCompare(b,'tr',{numeric:true,sensitivity:'base'}))};
+function adrkaydet(next){if(!put('adresler',next))return false;adresler=next;adrciz();return true}
+// Adres listesi kayar; Kart, Nakit, Yeni adres ve Vazgeç altta sabit kalır.
+function adrsec(secili=''){
+  const liste=el('div',''),err=el('p',''),alt=el('div','');
+  liste.style.cssText='max-height:45vh;overflow:auto';
+  alt.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px';
+  const ciz=()=>{liste.textContent='';for(const a of adrsirali())liste.append(btn((a===secili?'✓ ':'')+a,()=>{secili=a;err.textContent='';const y=liste.scrollTop;ciz();liste.scrollTop=y},a===secili?'wide main':'wide'))};
+  const ode=tur=>()=>{if(!secili){err.textContent='Önce adres seç.';return}const v=secili;hide('sydlg');sure(tl(sum())+' · '+tur+' · Adres: '+v+'. Sipariş kaydedilsin mi?',()=>finish(tur,{address:v}),()=>adrsec(v))};
+  ciz();
+  alt.append(btn('KART',ode('Kart'),'big'),btn('NAKİT',ode('Nakit'),'big'),btn('➕ Yeni adres',()=>adrform(null,v=>adrsec(v),()=>adrsec(secili))),btn('Vazgeç',()=>hide('sydlg')));
+  dlg(el('b','Adres seç'),liste,err,alt);
+}
+function adrform(old,sonra,geri,taslak){
+  const i=input(taslak??old??'','Adres'),err=el('p','');i.maxLength=120;
+  const kaydet=btn('Kaydet',()=>{
+    const v=i.value.trim();
+    if(!v){err.textContent='Adres boş olamaz.';return}
+    if(v!==old&&adresler.includes(v)){err.textContent='Bu adres zaten kayıtlı.';return}
+    const yaz=()=>{hide('sydlg');if(adrkaydet(old?adresler.map(a=>a===old?v:a):[...adresler,v])&&sonra)sonra(v)};
+    if(sonra)yaz();else sure('“'+v+'” kaydedilsin mi?',yaz,()=>adrform(old,sonra,geri,v));
+  },'wide main');
+  i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();kaydet.click()}};
+  dlg(el('b',old?'Adresi düzenle':'Yeni adres'),i,err,kaydet,...(old?[btn('Sil',()=>sure('“'+old+'” silinsin mi?',()=>adrkaydet(adresler.filter(a=>a!==old)),()=>adrform(old,sonra,geri)))]:[]),btn('Vazgeç',()=>{hide('sydlg');if(geri)geri()}));
+  i.focus();
+}
+function adrciz(){const box=$('adrlist');box.textContent='';for(const a of adrsirali())box.append(btn(a,()=>adrform(a)))}
+$('adropen').onclick=()=>setPage('adrpage');
+$('adrback').onclick=()=>setPage();
+$('adradd').onclick=()=>adrform();
+// Satış, Fiyat gör ve Satışlar arasında parmakla kaydırarak geçiş.
+let kayx=null,kayy=0;
+document.addEventListener('touchstart',e=>{
+  const t=e.target;kayx=null;
+  // Açık pencerede, yazı alanında, kamerada ya da yana kayan bir kutuda geçiş yapılmaz.
+  if(e.touches.length!==1||document.querySelector('nav').hidden||t.closest('input,select,textarea,video,#ask,#sydlg,#toplu'))return;
+  for(let n=t;n&&n!==document.body;n=n.parentElement)if(n.scrollWidth>n.clientWidth+1&&/auto|scroll/.test(getComputedStyle(n).overflowX))return;
+  kayx=e.touches[0].clientX;kayy=e.touches[0].clientY;
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(kayx===null)return;
+  const dx=e.changedTouches[0].clientX-kayx,dy=e.changedTouches[0].clientY-kayy;kayx=null;
+  if(Math.abs(dx)<105||Math.abs(dx)<2*Math.abs(dy))return;
+  const sira=['pos','fiyat','hist'],i=sira.findIndex(n=>!$(n).hidden),yeni=sira[i+(dx<0?1:-1)];
+  if(i>=0&&yeni)$('tab'+yeni).click();
+},{passive:true});
+// Giriş: yönetici ilk girişte şifresini belirler, diğer hesapları yönetici açar.
+// Hesaplar yalnızca bu telefonda saklanır; şifrelerin kendisi değil özeti tutulur.
+const YONETICI="52ea5e8a8f255d6299ab2f9151caa831858e597a78312b67bcc2b0bd0fabdc65";
+let kullanicilar=get('kullanicilar',[]);
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const ozet=async t=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));
+async function sifrele(sifre,tuz=hex(crypto.getRandomValues(new Uint8Array(16)))){
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(sifre),'PBKDF2',false,['deriveBits']);
+  return{tuz,ozet:hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(tuz),iterations:100000},k,256))};
+}
+const uyar=async(sifre,kayit)=>!!kayit&&(await sifrele(sifre,kayit.tuz)).ozet===kayit.ozet;
+const mailmi=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+function yetki(yonetici,mail){
+  aktif={y:yonetici,mail};
+  $('gokul').hidden=!yonetici;
+  $('bulut').hidden=!yonetici;bulutCiz();if(yonetici)bulutZamanla();
+  $('summary').hidden=$('report').hidden=!izin('toplam');
+  $('gosale').hidden=!izin('pos');$('gostok').hidden=!izin('stok');$('tabset').hidden=!izin('set');
+  for(const n of ['pos','fiyat','hist'])$('tab'+n).hidden=!izin(n);
+  $('giris').style.display='none';draw();
+}
+$('summary').hidden=$('report').hidden=true;
+let oturum=null;try{oturum=sessionStorage.getItem('oturum')}catch(e){}
+// "Beni hatırla": şifre saklanmaz. Hesap silinmiş ya da şifresi değişmişse giriş tekrar istenir.
+const hat=get('hatirla',null),hkayit=hat&&(hat.y?get('yonsifre',null):kullanicilar.find(k=>k.mail===hat.mail));
+let omail='';try{omail=sessionStorage.getItem('oturummail')||''}catch(e){}
+if(hkayit&&hkayit.ozet===hat.ozet)yetki(hat.y,hat.mail);else if(oturum)yetki(oturum==='1',omail);
+// Şifre yenileme: e-postayı Firebase gönderir. Yeni şifreyle ilk girişte (internet gerekir) telefondaki özet güncellenir.
+const FIREBASE_ANAHTAR='AIzaSyCjVRBsm8mPoojs5KrMGob6v9YxaV1_V00';
+async function firebase(islem,govde){
+  const iptal=new AbortController(),sure_=setTimeout(()=>iptal.abort(),15000);
+  try{
+    const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+islem+'?key='+FIREBASE_ANAHTAR,{method:'POST',headers:{'Content-Type':'application/json','X-Firebase-Locale':'tr'},body:JSON.stringify(govde),signal:iptal.signal});
+    const j=await r.json();
+    if(!r.ok)throw new Error((j.error&&j.error.message)||'HATA');
+    return j;
+  }finally{clearTimeout(sure_)}
+}
+const fhata=e=>/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED|CONFIGURATION_NOT_FOUND/.test(e.message)?'Firebase\'de e-posta ile giriş açık değil.':/TOO_MANY_ATTEMPTS|RESET_PASSWORD_EXCEED_LIMIT|QUOTA/.test(e.message)?'Çok fazla deneme yapıldı. Biraz sonra yine dene.':e.name==='AbortError'||e.name==='TypeError'?'İnternete bağlanılamadı.':'İşlem yapılamadı: '+e.message;
+const yerelkayit=(v,y)=>y?get('yonsifre',null):kullanicilar.find(k=>k.mail===v);
+if(hat&&!get('sonmail',''))put('sonmail',hat.mail);
+$('gmail').value=get('sonmail','');
+// ---- Online ürün veritabanı (Firebase Realtime Database) ----
+// /urunler: surum (tam yükleme zamanı), ana (tüm liste), degisen (sonradan elle değişenler). Yalnızca yönetici yazar.
+var bizlenen={added:new Map(get('added',[]).map(([k,v])=>[k,JSON.stringify(v)])),prices:new Map(get('prices',[]).map(([k,v])=>[k,JSON.stringify(v)]))},bzaman,bmesgul=false,bsessiz=false;
+function bulutIzle(ad,liste){
+  if(!bizlenen)return;
+  const yeni=new Map(liste.map(([k,v])=>[k,JSON.stringify(v)])),eski=bizlenen[ad];bizlenen[ad]=yeni;
+  if(bsessiz||!aktif?.y||!get('bulut',null))return;
+  const degisen=[...new Set([...yeni.keys(),...eski.keys()])].filter(k=>yeni.get(k)!==eski.get(k));
+  if(degisen.length){put('bkuyruk',[...new Set([...get('bkuyruk',[]),...degisen])]);bulutZamanla()}
+}
+function bulutZamanla(){clearTimeout(bzaman);bzaman=setTimeout(async()=>{
+  if(!aktif?.y||!get('bulut',null)||!(get('btam',false)||get('bkuyruk',[]).length))return;
+  if(bmesgul){bulutZamanla();return}
+  bmesgul=true;
+  try{await bulutGonder();bdurum('Online veritabanı güncellendi.')}catch(e){bdurum('Online\'a gönderilemedi: '+bhata(e)+' Sonra yeniden denenecek.')}finally{bmesgul=false}
+},1500)}
+addEventListener('online',()=>bulutZamanla());
+const bdurum=t=>{$('bdurum').textContent=$('bmsg').textContent=t};
+const bhata=e=>e.message==='IZIN'?'Erişim izni yok (Firebase kurallarını kontrol et).':e.message==='YOK'?'Veritabanı adresi bulunamadı.':/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_DISABLED|USER_NOT_FOUND/.test(e.message)?'Oturum geçersiz. Yönetici yeniden bağlanmalı.':fhata(e);
+async function bistek(yol,yontem='GET',govde,baglanti=get('bulut',null)){
+  const iptal=new AbortController(),t=setTimeout(()=>iptal.abort(),60000);
+  try{
+    const k=await fetch('https://securetoken.googleapis.com/v1/token?key='+FIREBASE_ANAHTAR,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:baglanti.rt}),signal:iptal.signal});
+    const j=await k.json();if(!k.ok)throw new Error(j.error?.message||'HATA');
+    const r=await fetch(baglanti.url+'/urunler'+yol+'.json?auth='+encodeURIComponent(j.id_token),{method:yontem,body:govde===undefined?undefined:JSON.stringify(govde),signal:iptal.signal});
+    if(r.status===401||r.status===403)throw new Error('IZIN');
+    if(r.status===404)throw new Error('YOK');
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return await r.json();
+  }finally{clearTimeout(t)}
+}
+const banahtar=k=>encodeURIComponent(k).replace(/\./g,'%2E');
+async function bulutGonder(){
+  if(get('btam',false)){
+    if(!products.size)return;
+    const surum=Date.now();put('btam',false);put('bkuyruk',[]);
+    try{await bistek('','PUT',{surum,ana:JSON.stringify([...products].map(([k,p])=>[k,p[0],priceOf(k)]))})}catch(e){put('btam',true);throw e}
+    put('bsurum',surum);
+  }
+  const kuyruk=get('bkuyruk',[]).filter(k=>products.has(k));
+  if(kuyruk.length){
+    await bistek('/degisen','PATCH',Object.fromEntries(kuyruk.map(k=>[banahtar(k),{k,a:products.get(k)[0],f:priceOf(k)}])));
+    put('bkuyruk',get('bkuyruk',[]).filter(k=>!kuyruk.includes(k)));
+  }
+}
+async function bulutCek(){
+  const surum=await bistek('/surum');
+  if(!surum)return'Online veritabanında henüz ürün yok.';
+  const tam=surum!==get('bsurum',0),ana=tam?JSON.parse(await bistek('/ana')):[];
+  const degisen=Object.values(await bistek('/degisen')||{}).map(x=>[x.k,x.a,x.f]);
+  const liste=tam?new Map():new Map(products),gelen=new Map([...ana,...degisen].map(([k,a,f])=>[k,[a,f]]));
+  for(const [k,v] of gelen)liste.set(k,v);
+  // Online'da olmayan, telefonda elle eklenmiş ürünler korunur.
+  for(const [k,v] of added)if(!liste.has(k))liste.set(k,v);
+  let farkli=0;
+  for(const [k,v] of gelen){const onceki=products.get(k);if(!onceki||onceki[0]!==v[0]||priceOf(k)!==v[1]){farkli++;if(onceki&&priceOf(k)!==v[1])pdates.set(k,Date.now())}added.delete(k);prices.delete(k)}
+  products=liste;
+  bsessiz=true;put('added',[...added]);put('prices',[...prices]);bsessiz=false;
+  put('pdates',[...pdates]);await save();count();quick();put('bsurum',surum);
+  return farkli?farkli+' ürün güncellendi. Toplam '+products.size+' ürün.':'Veritabanı zaten güncel ('+products.size+' ürün).';
+}
+$('bguncelle').onclick=async()=>{
+  if(bmesgul)return;
+  if(!get('bulut',null)){bdurum('Bu telefon online veritabanına bağlı değil. Yönetici: Ayarlar › Veritabanı.');return}
+  bmesgul=true;bdurum('Güncelleniyor…');
+  try{if(aktif?.y)await bulutGonder();bdurum(await bulutCek())}catch(e){bdurum('Güncellenemedi: '+bhata(e))}finally{bmesgul=false}
+};
+function bulutCiz(){
+  const b=get('bulut',null);
+  $('burl').value=b?.url||'https://cesapp-a63f5-default-rtdb.europe-west1.firebasedatabase.app';
+  $('burl').disabled=!!b;$('bsifre').parentElement.hidden=$('bbaglan').hidden=!!b;
+  $('byukle').hidden=$('bkes').hidden=!b;
+  $('bmsg').textContent=b?'Bağlı.':'Bağlı değil.';$('bdurum').textContent='';
+}
+$('bbaglan').onclick=async()=>{
+  const url=$('burl').value.trim().replace(/\/+$/,''),sifre=$('bsifre').value,mail=aktif?.mail;
+  if(!/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)?\.(firebaseio\.com|firebasedatabase\.app)$/.test(url)){bdurum('Adres https://….firebaseio.com ya da https://….firebasedatabase.app biçiminde olmalı.');return}
+  if(!aktif?.y||!mail){bdurum('Çıkış yapıp yönetici olarak yeniden giriş yap.');return}
+  if(!sifre){bdurum('Online şifreyi yaz.');return}
+  bdurum('Bağlanıyor…');
+  try{
+    const g=await firebase('signInWithPassword',{email:mail,password:sifre,returnSecureToken:true});
+    const {users}=await firebase('lookup',{idToken:g.idToken});
+    if(!users?.[0]?.emailVerified){bdurum('E-posta doğrulanmamış. Giriş ekranında "Şifremi unuttum" ile gelen bağlantıdan şifre belirle.');return}
+    const baglanti={url,rt:g.refreshToken},surum=await bistek('/surum','GET',undefined,baglanti);
+    put('bulut',baglanti);$('bsifre').value='';bulutCiz();
+    if(!surum&&products.size){put('btam',true);bulutZamanla();bdurum('Bağlandı. Ürünler yükleniyor…')}
+    else bdurum(surum?'Bağlandı. Ürünleri almak için ana menüden "Veritabanını güncelle"ye bas.':'Bağlandı. Veritabanı dosyasını seçince ürünler yüklenecek.');
+  }catch(e){bdurum(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(e.message)?'Online şifre yanlış. "Şifremi unuttum" ile belirleyebilirsin.':bhata(e))}
+};
+$('byukle').onclick=()=>{
+  if(!products.size){bdurum('Telefonda ürün yok.');return}
+  sure('Online listenin tamamı bu telefondaki '+products.size+' ürünle değiştirilsin mi?',()=>{put('btam',true);bdurum('Yükleniyor…');bulutZamanla()});
+};
+$('bkes').onclick=()=>sure('Online bağlantı kesilsin mi? Telefondaki ürünler silinmez.',()=>{put('bulut',null);put('bsurum',0);put('btam',false);put('bkuyruk',[]);bulutCiz()});
+let gbekle=false;
+$('gunuttum').onclick=async()=>{
+  if(gbekle)return;
+  const v=$('gmail').value.trim().toLowerCase(),de=t=>$('gmsg').textContent=t;
+  if(!mailmi(v)){de('Önce e-posta adresini yaz.');$('gmail').focus();return}
+  gbekle=true;
+  try{
+    const kayit=yerelkayit(v,await ozet(v)===YONETICI);
+    if(!kayit){de('Bu e-posta bu telefonda kayıtlı değil.');return}
+    de('Gönderiliyor…');
+    // Firebase yalnızca kendinde kayıtlı adrese e-posta yollar; hesap yoksa rastgele şifreyle açılır.
+    try{await firebase('signUp',{email:v,password:hex(crypto.getRandomValues(new Uint8Array(24)))})}catch(e){if(!e.message.startsWith('EMAIL_EXISTS'))throw e}
+    await firebase('sendOobCode',{requestType:'PASSWORD_RESET',email:v});
+    put('sifirla',{...get('sifirla',{}),[v]:kayit.ozet});
+    de(v+' adresine bağlantı gönderildi (gereksiz/spam klasörüne de bak). Bağlantıdan yeni şifreni belirle, sonra burada o şifreyle giriş yap.');
+  }catch(e){de(fhata(e))}finally{gbekle=false}
+};
+// Yalnızca bu telefondan yenileme istenmişse ve şifre o zamandan beri değişmemişse Firebase'e sorulur.
+async function yenisifre(v,y,sf,kayit){
+  const bekleyen=get('sifirla',{});
+  if(!kayit||bekleyen[v]!==kayit.ozet)return null;
+  let idToken;
+  try{({idToken}=await firebase('signInWithPassword',{email:v,password:sf,returnSecureToken:true}))}
+  catch(e){if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(e.message))return null;throw e}
+  // E-postadaki bağlantıyı kullanmamış bir hesap kabul edilmez.
+  const {users}=await firebase('lookup',{idToken});
+  if(!users||!users[0]||!users[0].emailVerified)return null;
+  const yeni={...kayit,...await sifrele(sf)};
+  if(y){if(!put('yonsifre',yeni))return null}else if(!kulkaydet(kullanicilar.map(k=>k.mail===v?yeni:k)))return null;
+  delete bekleyen[v];put('sifirla',bekleyen);
+  return yeni;
+}
+$('gform').onsubmit=async e=>{
+  e.preventDefault();if(gbekle)return;
+  const v=$('gmail').value.trim().toLowerCase(),sf=$('gsifre').value,de=t=>$('gmsg').textContent=t;
+  if(!mailmi(v)){de('Geçerli bir e-posta adresi yaz.');return}
+  if(!sf){de('Şifreni yaz.');return}
+  gbekle=true;
+  try{
+    const y=await ozet(v)===YONETICI;let kayit=yerelkayit(v,y);
+    if(y&&!kayit){
+      if(sf.length<6){de('İlk giriş: en az 6 karakterli bir yönetici şifresi belirle.');return}
+      if($('gsifre2').hidden){$('gsifre2').hidden=false;de('Şifreyi bir kez daha yaz.');$('gsifre2').focus();return}
+      if($('gsifre2').value!==sf){de('Şifreler aynı değil.');return}
+      if(!put('yonsifre',await sifrele(sf))){de('Telefona kaydedilemedi.');return}
+    }else if(!await uyar(sf,kayit)){
+      try{kayit=await yenisifre(v,y,sf,kayit)}catch(e){de(fhata(e));return}
+      if(!kayit){de('E-posta ya da şifre yanlış.');return}
+    }
+    try{sessionStorage.setItem('oturum',y?'1':'0');sessionStorage.setItem('oturummail',v)}catch(e){}
+    put('sonmail',v);
+    put('hatirla',$('ghatirla').checked?{y,mail:v,ozet:(y?get('yonsifre',null):kayit).ozet}:null);
+    $('gsifre').value=$('gsifre2').value='';$('gsifre2').hidden=true;de('');ggizle();document.activeElement.blur();tab('menu');yetki(y,v);
+  }finally{gbekle=false}
+};
+$('ggoster').onclick=()=>{const ac=$('gsifre').type==='password';$('gsifre').type=$('gsifre2').type=ac?'text':'password';$('ggoster').textContent=ac?'Gizle':'Göster';$('ggoster').setAttribute('aria-pressed',ac)};
+const ggizle=()=>{if($('gsifre').type==='text')$('ggoster').click()};
+$('gmarka').textContent=firm.name||'CeSapp';
+$('gcikis').onclick=()=>{ggizle();$('gmarka').textContent=firm.name||'CeSapp';try{sessionStorage.removeItem('oturum')}catch(e){}put('hatirla',null);$('ghatirla').checked=false;$('summary').hidden=$('report').hidden=$('gokul').hidden=true;$('gmail').value=get('sonmail','');$('gsifre').value='';$('giris').style.display='flex';if($('gmail').value)$('gsifre').focus()};
+function kulkaydet(next){if(!put('kullanicilar',next))return false;kullanicilar=next;kulciz();return true}
+function kulciz(){
+  const box=$('kullist');box.textContent='';
+  if(!kullanicilar.length){box.append(el('p','Henüz kullanıcı yok.','kbos'));return}
+  for(const k of kullanicilar){
+    const kart=el('div',undefined,'kkart'),bilgi=el('div'),alt=el('div',undefined,'kalt');
+    bilgi.append(el('b',k.mail),el('small',YETKILER.filter(x=>yetkili(k,x[0])).length+' / '+YETKILER.length+' yetki açık'));
+    alt.append(btn('🔑 Yetki düzenle',()=>yetkiform(k),'kana'),btn('✏️ Düzenle',()=>kulform(k),'kiki'));
+    kart.append(el('span',k.mail[0].toLocaleUpperCase('tr'),'kharf'),bilgi,alt);
+    box.append(kart);
+  }
+}
+function yetkiform(k){
+  const liste=el('div',undefined,'yliste'),kutular=YETKILER.map(([anahtar,ad])=>{
+    const satir=el('label'),c=el('input');c.type='checkbox';c.checked=yetkili(k,anahtar);
+    satir.append(el('span',ad),c);liste.append(satir);return[anahtar,c];
+  });
+  const kaydet=btn('Kaydet',()=>{
+    const yeni=Object.fromEntries(kutular.map(([a,c])=>[a,c.checked]));
+    if(kulkaydet(kullanicilar.map(x=>x===k?{...x,yetki:yeni}:x)))hide('sydlg');
+  },'kana');
+  dlg(el('b','Yetki düzenle','kbaslik'),el('small',k.mail,'kmail'),liste,kaydet,btn('Vazgeç',()=>hide('sydlg'),'kiki'));
+}
+function kulshow(ac){$('menu').hidden=ac;$('kul').hidden=!ac;document.title=ac?'Kullanıcılar':'menu';if(ac)kulciz()}
+function kulform(old,taslak){
+  const m=input(taslak??(old?old.mail:''),'E-posta','email'),sf=input('',old?'Değişmeyecekse boş bırak':'En az 4 karakter'),err=el('p','','khata');
+  m.type='email';m.placeholder='ornek@eposta.com';m.autocapitalize='off';sf.type='password';sf.autocomplete='new-password';sf.setAttribute('aria-label','Şifre');
+  const goster=btn('Göster',()=>{const ac=sf.type==='password';sf.type=ac?'text':'password';goster.textContent=ac?'Gizle':'Göster'},'kgoster');
+  const alan=(ad,...ic)=>{const d=el('div',undefined,'kalan');d.append(el('span',ad),...ic);return d};
+  const sifre=el('div',undefined,'ksifre');sifre.append(sf,goster);
+  const kaydet=btn('Kaydet',async()=>{
+    const v=m.value.trim().toLowerCase();
+    if(!mailmi(v)){err.textContent='Geçerli bir e-posta adresi yaz.';return}
+    if(await ozet(v)===YONETICI||kullanicilar.some(k=>k!==old&&k.mail===v)){err.textContent='Bu adres zaten kayıtlı.';return}
+    if((!old||sf.value)&&sf.value.length<4){err.textContent='Şifre en az 4 karakter olmalı.';return}
+    const rec={...old,...(sf.value?await sifrele(sf.value):{}),mail:v};
+    sure(v+' kaydedilsin mi?',()=>kulkaydet(old?kullanicilar.map(k=>k===old?rec:k):[...kullanicilar,rec]),()=>kulform(old,v));
+  },'kana');
+  dlg(el('b',old?'Kullanıcıyı düzenle':'Yeni kullanıcı','kbaslik'),alan('E-posta',m),alan(old?'Yeni şifre':'Şifre',sifre),err,kaydet,
+    ...(old?[btn('Kullanıcıyı sil',()=>sure(old.mail+' silinsin mi?',()=>kulkaydet(kullanicilar.filter(k=>k!==old)),()=>kulform(old)),'ksil')]:[]),btn('Vazgeç',()=>hide('sydlg'),'kiki'));
+  m.focus();
+}
+$('gokul').onclick=()=>kulshow(true);
+$('kulback').onclick=()=>kulshow(false);
+$('kuladd').onclick=()=>kulform();
 $('kopen').onclick=()=>setPage('kpage');
 $('kback').onclick=()=>setPage();
 $('kadd').onclick=()=>catEdit();
