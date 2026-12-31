@@ -1,7 +1,8 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Satış">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b6e75"><link rel="icon" href="icon-192.png">
-<style>body{margin:0;font-size:15px}[hidden]{display:none!important}</style></head><body>
+<style>body{margin:0;font-size:15px}[hidden]{display:none!important}.yalt{margin-left:18px;padding-left:10px;border-left:3px solid var(--accent)}.yalt[hidden]{display:none}
+</style></head><body>
 <script src="shim.js"></script>
 <title>Satış</title>
 <meta name="claude:search" content="SQL Server .bak yedeğindeki tabloları telefonda açıp arayan okuyucu. Dosya cihazda işlenir.">
@@ -686,7 +687,7 @@ if(typeof document!=='undefined'){
 (()=>{
 const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(k==='added'||k==='prices')bulutIzle(k,v);if(['favs','adresler','kategoriler','cols','firm','receipt','label','terazi','origins','mode','color','pcadres'].includes(k))ayarIzle();return true}catch(e){say('Telefona kaydedilemedi.');return false}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(k==='added'||k==='prices')bulutIzle(k,v);if(['favs','adresler','kategoriler','cols','firm','receipt','label','terazi','origins','mode','color','pcadres'].includes(k)){ayarIzle();kullaniciIzi(k)}return true}catch(e){say('Telefona kaydedilemedi.');return false}};
 const say=t=>$('msg').textContent=t;
 const fmt=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const tl=n=>fmt(n)+' TL';
@@ -738,7 +739,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='5.3', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='5.5', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -1033,7 +1034,7 @@ function fshow(key){
   for(const v of [...new Set(label.countries.split('\n').map(l=>l.split('=')[1]?.trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'tr'))){const o=el('option',v);o.value=v;sel.append(o)}
   sel.value=origins.get(key)||'';sel.style.cssText='width:100%;margin-top:8px';
   sel.onchange=()=>{sel.value?origins.set(key,sel.value):origins.delete(key);put('origins',[...origins]);fshow(key)};
-  sel.disabled=!aktif?.y;
+  sel.disabled=!izin('a_etiket');
   $('fcard').append(sel,row);
   $('fres').textContent='';fsay('');
 }
@@ -1159,8 +1160,14 @@ function history(){
 new ResizeObserver(()=>reveal()).observe($('list-area'));
 // Yetkiler. Yönetici her şeyi yapabilir; [anahtar, ad, yeni kullanıcıda açık mı]
 const YETKILER=[['pos','Satış ekranı',true],['fiyat','Fiyat gör',true],['hist','Satışlar listesi',true],['toplam','Satış toplamları ve indirme',false],['stok','Stok (sayım ve rapor)',true],['set','Ayarlar',true],['iskonto','İskonto yapma',true],['iade','Ürün iadesi',true],['sil','Satır silme ve satışı temizleme',true],['fiyatd','Fiyat değiştirme (tüm telefonlara işlenir)',false]];
+// Ayarlar içindeki sayfalar: [anahtar, ad, varsayılan, sayfa, düğme]. Kaydı olmayan eski kullanıcıda varsayılan geçerli.
+const AYARYETKI=[['a_kat','Kategoriler',true,'kpage','kopen'],['a_adr','Adresler',true,'adrpage','adropen'],['a_hizli','Hızlı satış',true,'fpage','fopen'],['a_tema','Tema',false,'tpage','topen'],['a_firma','Firma',false,'mpage','mopen'],['a_fis','Fiş düzeni ve yazıcı',false,'rpage','ropen'],['a_urun','Kayıtlı ürünler',true,'upage','uopen'],['a_terazi','Terazi barkodu',false,'zpage','zopen'],['a_etiket','Etiket düzeni',false,'lpage','lopen'],['a_db','Veritabanı',true,'dpage','dopen']];
+const acikMi=(yetki,a)=>{const x=AYARYETKI.find(x=>x[0]===a);return(yetki?.[a]??(x?x[2]:false))===true};
+const TUMYETKI=[...YETKILER,...AYARYETKI];
+// Hangi online ayar hangi izne bağlı.
+const AYARIZNI={favs:'a_hizli',cols:'a_hizli',adresler:'a_adr',kategoriler:'a_kat',firm:'a_firma',receipt:'a_fis',pcadres:'a_fis',label:'a_etiket',origins:'a_etiket',terazi:'a_terazi',mode:'a_tema',color:'a_tema'};
 var aktif;
-function izin(anahtar){return!!aktif&&(aktif.y||(aktif.rol==='cevrimdisi'?anahtar==='pos'||anahtar==='fiyat':aktif.yetki[anahtar]===true))}
+function izin(anahtar){return!!aktif&&(aktif.y||(aktif.rol==='cevrimdisi'?anahtar==='pos'||anahtar==='fiyat':anahtar.startsWith('a_')?aktif.yetki.set===true&&acikMi(aktif.yetki,anahtar):aktif.yetki[anahtar]===true))}
 const yetkiyok=()=>say('Bu işlem için yetkin yok.');
 function tab(name){
   if(name!=='menu'&&!izin(name))return;
@@ -1180,11 +1187,12 @@ $('gosale').onclick=()=>tab('pos');
 $('gomenu').onclick=$('sback').onclick=()=>tab('menu');
 // Ayarlar içindeki Hızlı satış sayfası
 function setPage(page){
+  if(AYARYETKI.some(x=>x[3]===page&&!izin(x[0])))page=undefined;
   for(const id of ['adrpage','kpage','lpage','zpage','fpage','dpage','tpage','mpage','rpage','upage'])$(id).hidden=id!==page;
   $('adropen').hidden=$('kopen').hidden=$('fopen').hidden=$('dopen').hidden=$('topen').hidden=$('mopen').hidden=$('ropen').hidden=$('uopen').hidden=$('zopen').hidden=$('lopen').hidden=!!page;
   $('apk').hidden=!!page||(!!window.Android&&!apkEski);
   $('sback').hidden=!!page;
-  if(!aktif?.y)for(const id of ['topen','mopen','ropen','lopen','zopen'])$(id).hidden=true;
+  for(const x of AYARYETKI)if(!izin(x[0]))$(x[4]).hidden=true;
   if(page==='fpage'){$('fmsg').textContent='';favList();favSearch()}
   scrollTo(0,0);
   if(page==='kpage')klist();
@@ -1749,6 +1757,8 @@ function yetki(a){
   for(const [sayfa,izni] of [['pos','pos'],['fiyat','fiyat'],['hist','hist'],['set','set']])if(!$(sayfa).hidden&&!izin(izni))tab('menu');
   if(!izin('stok')&&!$('stok').hidden)tab('menu');
   $('giris').style.display='none';draw();
+  // Açık ayar sayfasının izni kaldırıldıysa ayar listesine döner.
+  if(!$('set').hidden){const s=AYARYETKI.find(x=>!$(x[3]).hidden);if(!s||!izin(s[0]))setPage()}
   $('bdurum').textContent=a.rol==='cevrimdisi'?'Çevrimdışı: yalnızca Satış ve Fiyat gör açık.':'';
   bulutZamanla();
   if(cevrimici())ayarEsitle().catch(e=>bdurum('Ayarlar alınamadı: '+bhata(e)));
@@ -1792,6 +1802,8 @@ const ayni=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const ayarYerel=()=>({favs,adresler,kategoriler:cats,cols:get('cols',2),...Object.fromEntries(DUZEN.map(k=>[k,get(k)]).filter(x=>x[1]!==undefined))});
 const ayarTaban=()=>({favs:[],adresler:[],kategoriler:[],cols:2,...get('ayartaban',{})});
 const ayarKirli=()=>{const y=ayarYerel(),t=ayarTaban();return y.cols!==t.cols||AYARLAR.some(k=>!ayni(y[k],t[k]))||DUZEN.some(k=>y[k]!==undefined&&!ayni(y[k],t[k]))};
+// Yönetici olmayanın bu telefonda değiştirdiği ayarlar; yönetici girince online'daki geçerli olur.
+function kullaniciIzi(k){if(bizlenen&&!bsessiz&&aktif&&!aktif.y){const l=get('kulkirli',[]);if(!l.includes(k))put('kulkirli',[...l,k])}}
 function ayarIzle(){if(bizlenen&&!bsessiz&&aktif?.y)bulutZamanla()}
 // yerel: telefon, taban: son eşitleme, sunucu: online liste.
 function ayarBirlestir(yerel,taban,sunucu,yonetici){
@@ -1803,6 +1815,11 @@ function ayarBirlestir(yerel,taban,sunucu,yonetici){
   const ilk=(degisti?yerel:sunucu).filter(x=>!silinen.has(x)),ikinci=(degisti?sunucu.filter(x=>!taban.includes(x)):eklenen);
   return[...new Set([...ilk,...ikinci])];
 }
+// İzinli kullanıcı: kendi ekleme ve silmeleri korunur, yöneticinin ekleme ve silmeleri de gelir.
+function yerelKoru(yerel,taban,sunucu){
+  if(ayni(yerel,taban))return sunucu;
+  return[...yerel.filter(x=>!taban.includes(x)||sunucu.includes(x)),...sunucu.filter(x=>!taban.includes(x)&&!yerel.includes(x))];
+}
 let ayarSira=Promise.resolve();
 function ayarEsitle(){const is=ayarSira.then(ayarEsitle_);ayarSira=is.catch(()=>{});return is}
 async function ayarEsitle_(){
@@ -1810,14 +1827,20 @@ async function ayarEsitle_(){
   const ham=await bistek('/ayar'),sunucu=ham?JSON.parse(ham):null,yon=!!aktif.y;
   if(!sunucu&&!yon)return;
   const yerel=ayarYerel(),taban=ayarTaban(),son={};
-  for(const k of AYARLAR)son[k]=ayarBirlestir(yerel[k],taban[k],sunucu&&(sunucu[k]||[]),yon);
+  for(const k of AYARLAR)son[k]=!yon&&izin(AYARIZNI[k])?yerelKoru(yerel[k],taban[k],sunucu[k]||[]):ayarBirlestir(yerel[k],taban[k],sunucu&&(sunucu[k]||[]),yon);
   // Yan yana: yönetici telefonda değiştirdiyse o, değilse online değer geçerli.
-  son.cols=yon&&yerel.cols!==taban.cols?yerel.cols:sunucu?.cols??yerel.cols;
+  son.cols=(yon||izin('a_hizli'))&&yerel.cols!==taban.cols?yerel.cols:sunucu?.cols??yerel.cols;
   // Düzen ayarları: yönetici bu telefonda değiştirdiyse onunki, değilse online olan geçerli.
   for(const k of DUZEN){
     const y=yerel[k],t=taban[k],s=sunucu?.[k];
-    const v=yon&&y!==undefined&&(s===undefined||(t!==undefined&&!ayni(y,t)))?y:s??y;
+    const degisti=y!==undefined&&t!==undefined&&!ayni(y,t);
+    const v=(yon&&y!==undefined&&(s===undefined||degisti))||(!yon&&degisti&&izin(AYARIZNI[k]))?y:s??y;
     if(v!==undefined)son[k]=v;
+  }
+  const silinecek=[];
+  for(const k of yon?get('kulkirli',[]):[]){
+    if(sunucu?.[k]!==undefined)son[k]=sunucu[k];
+    else if(DUZEN.includes(k)){delete son[k];silinecek.push(k)}
   }
   if(yon&&(!sunucu||son.cols!==sunucu.cols||[...AYARLAR,...DUZEN].some(k=>!ayni(son[k],sunucu[k]))))await bistek('/ayar','PUT',JSON.stringify(son));
   // İstek sürerken telefonda yapılan değişiklik ezilmesin.
@@ -1828,8 +1851,13 @@ async function ayarEsitle_(){
   put('cols',son.cols);setCols(son.cols);
   duzenUygula(son,yerel);
   bsessiz=false;
-  put('ayartaban',yon?son:{favs:sunucu.favs||[],adresler:sunucu.adresler||[],kategoriler:sunucu.kategoriler||[],cols:son.cols,...Object.fromEntries(DUZEN.filter(k=>sunucu[k]!==undefined).map(k=>[k,sunucu[k]]))});
+  put('ayartaban',yon?son:{favs:sunucu.favs||[],adresler:sunucu.adresler||[],kategoriler:sunucu.kategoriler||[],cols:sunucu.cols??son.cols,...Object.fromEntries(DUZEN.filter(k=>sunucu[k]!==undefined).map(k=>[k,sunucu[k]]))});
   quick();favList();favSearch();adrciz();klist();
+  if(yon){
+    put('kulkirli',[]);
+    // Yöneticinin hiç kaydetmediği ayar varsayılana döner.
+    if(silinecek.length){for(const k of silinecek)localStorage.removeItem(k);location.reload()}
+  }
 }
 // Yalnızca değişen ayarı uygular; yazı yazılırken kutular yeniden doldurulmaz.
 function duzenUygula(son,yerel){
@@ -1953,17 +1981,21 @@ async function kulciz(){
   if(!kullanicilar.length){box.append(el('p','Henüz kullanıcı yok.','kbos'));return}
   for(const k of kullanicilar){
     const kart=el('div',undefined,'kkart'),bilgi=el('div'),alt=el('div',undefined,'kalt');
-    bilgi.append(el('b',k.mail),el('small',YETKILER.filter(x=>k.yetki?.[x[0]]===true).length+' / '+YETKILER.length+' yetki açık'));
+    bilgi.append(el('b',k.mail),el('small',TUMYETKI.filter(x=>x[0].startsWith('a_')?k.yetki?.set===true&&acikMi(k.yetki,x[0]):k.yetki?.[x[0]]===true).length+' / '+TUMYETKI.length+' yetki açık'));
     alt.append(btn('🔑 Yetki düzenle',()=>yetkiform(k),'kana'),btn('✏️ Düzenle',()=>kulform(k),'kiki'));
     kart.append(el('span',k.mail[0].toLocaleUpperCase('tr'),'kharf'),bilgi,alt);
     box.append(kart);
   }
 }
 function yetkiform(k){
-  const liste=el('div',undefined,'yliste'),kutular=YETKILER.map(([anahtar,ad])=>{
-    const satir=el('label'),c=el('input');c.type='checkbox';c.checked=k.yetki?.[anahtar]===true;
-    satir.append(el('span',ad),c);liste.append(satir);return[anahtar,c];
-  });
+  const liste=el('div',undefined,'yliste'),alt=el('div',undefined,'yalt'),kutular=[];
+  const kutu=(hedef,anahtar,ad,acik)=>{const satir=el('label'),c=el('input');c.type='checkbox';c.checked=acik;satir.append(el('span',ad),c);hedef.append(satir);kutular.push([anahtar,c]);return c};
+  for(const [anahtar,ad] of YETKILER){
+    const c=kutu(liste,anahtar,ad,k.yetki?.[anahtar]===true);
+    if(anahtar!=='set')continue;
+    for(const [a,alad] of AYARYETKI)kutu(alt,a,alad,acikMi(k.yetki,a));
+    liste.append(alt);alt.hidden=!c.checked;c.onchange=()=>alt.hidden=!c.checked;
+  }
   const err=el('p','','khata');
   const kaydet=btn('Kaydet',async()=>{
     const yeni=Object.fromEntries(kutular.map(([a,c])=>[a,c.checked]));
@@ -2000,7 +2032,7 @@ function kulform(old){
         try{h=await firebase('signInWithPassword',{email:v,password:sf.value,returnSecureToken:true})}
         catch(x){err.textContent='Bu e-posta Firebase\'de kayıtlı. Kişinin mevcut şifresini yaz (Şifremi unuttum ile yenileyebilir).';return}
       }
-      await yonetimIstek('/'+h.localId,'PUT',{mail:v,aktif:true,yetki:Object.fromEntries(YETKILER.map(x=>[x[0],x[2]]))});
+      await yonetimIstek('/'+h.localId,'PUT',{mail:v,aktif:true,yetki:Object.fromEntries(TUMYETKI.map(x=>[x[0],x[2]]))});
       hide('sydlg');kulciz();
     }catch(e){err.textContent=yhata(e)}finally{kaydet.disabled=false}
   },'kana');
