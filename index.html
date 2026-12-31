@@ -685,7 +685,7 @@ if(typeof document!=='undefined'){
 (()=>{
 const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(k==='added'||k==='prices')bulutIzle(k,v);if(k==='favs'||k==='adresler'||k==='kategoriler')ayarIzle();return true}catch(e){say('Telefona kaydedilemedi.');return false}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(k==='added'||k==='prices')bulutIzle(k,v);if(k==='favs'||k==='adresler'||k==='kategoriler'||k==='cols')ayarIzle();return true}catch(e){say('Telefona kaydedilemedi.');return false}};
 const say=t=>$('msg').textContent=t;
 const fmt=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const tl=n=>fmt(n)+' TL';
@@ -1737,9 +1737,9 @@ const cevrimici=()=>!!aktif&&aktif.rol!=='cevrimdisi';
 // Hızlı satış, adresler ve kategoriler: /urunler/ayar altında durur. Yalnızca yönetici yazar.
 // ayartaban = bu telefonun sunucuyla en son eşitlediği hali; neyin telefonda değiştiği buradan anlaşılır.
 const AYARLAR=['favs','adresler','kategoriler'];
-const ayarYerel=()=>({favs,adresler,kategoriler:cats});
-const ayarTaban=()=>({favs:[],adresler:[],kategoriler:[],...get('ayartaban',{})});
-const ayarKirli=()=>{const y=ayarYerel(),t=ayarTaban();return AYARLAR.some(k=>JSON.stringify(y[k])!==JSON.stringify(t[k]))};
+const ayarYerel=()=>({favs,adresler,kategoriler:cats,cols:get('cols',2)});
+const ayarTaban=()=>({favs:[],adresler:[],kategoriler:[],cols:2,...get('ayartaban',{})});
+const ayarKirli=()=>{const y=ayarYerel(),t=ayarTaban();return y.cols!==t.cols||AYARLAR.some(k=>JSON.stringify(y[k])!==JSON.stringify(t[k]))};
 function ayarIzle(){if(bizlenen&&!bsessiz&&aktif?.y)bulutZamanla()}
 // yerel: telefon, taban: son eşitleme, sunucu: online liste.
 function ayarBirlestir(yerel,taban,sunucu,yonetici){
@@ -1758,14 +1758,17 @@ async function ayarEsitle_(){
   if(!sunucu&&!yon)return;
   const yerel=ayarYerel(),taban=ayarTaban(),son={};
   for(const k of AYARLAR)son[k]=ayarBirlestir(yerel[k],taban[k],sunucu&&(sunucu[k]||[]),yon);
-  if(yon&&(!sunucu||AYARLAR.some(k=>JSON.stringify(son[k])!==JSON.stringify(sunucu[k]))))await bistek('/ayar','PUT',JSON.stringify(son));
+  // Yan yana: yönetici telefonda değiştirdiyse o, değilse online değer geçerli.
+  son.cols=yon&&yerel.cols!==taban.cols?yerel.cols:sunucu?.cols??yerel.cols;
+  if(yon&&(!sunucu||son.cols!==sunucu.cols||AYARLAR.some(k=>JSON.stringify(son[k])!==JSON.stringify(sunucu[k]))))await bistek('/ayar','PUT',JSON.stringify(son));
   // İstek sürerken telefonda yapılan değişiklik ezilmesin.
   if(JSON.stringify(ayarYerel())!==JSON.stringify(yerel)){bulutZamanla();return}
   bsessiz=true;
   favs=son.favs;adresler=son.adresler;cats=son.kategoriler;
   for(const k of AYARLAR)put(k,son[k]);
+  put('cols',son.cols);setCols(son.cols);
   bsessiz=false;
-  put('ayartaban',yon?son:{favs:sunucu.favs||[],adresler:sunucu.adresler||[],kategoriler:sunucu.kategoriler||[]});
+  put('ayartaban',yon?son:{favs:sunucu.favs||[],adresler:sunucu.adresler||[],kategoriler:sunucu.kategoriler||[],cols:son.cols});
   quick();favList();favSearch();adrciz();klist();
 }
 function bulutIzle(ad,liste){
