@@ -167,7 +167,7 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 <nav class="pay" hidden><button type="button" id="gomenu" aria-label="Ana menü">☰</button><button id="tabpos" aria-pressed="true">Satış</button><button id="tabfiyat" aria-pressed="false">Fiyat gör</button><button id="tabhist" aria-pressed="false">Satışlar</button></nav>
 <section id="stok" hidden>
 <button type="button" id="stback">‹ Ana menü</button>
-<button type="button" id="gosayim" class="big">🔢 Sayım</button><button type="button" id="gorapor" class="big plain">📋 Sayım raporu</button>
+<button type="button" id="gosayim" class="big">🔢 Sayım</button><button type="button" id="gorapor" class="big plain">📋 Sayım raporu</button><button type="button" id="gourun" class="big plain">🏷️ Ürünler</button>
 </section>
 <section id="sayim" hidden>
 <button type="button" id="syback">‹ Stok</button>
@@ -176,6 +176,12 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 <div id="sybox" hidden style="height:120px;margin:0 0 6px;overflow:hidden;border-radius:8px;background:#000"><video id="syvideo" playsinline muted style="display:block;width:100%;height:100%;object-fit:cover"></video></div>
 <p id="symsg" role="status"></p>
 <p id="sysum"></p><div id="sylist"></div>
+</section>
+<section id="urunler" hidden>
+<button type="button" id="urback">‹ Stok</button>
+<input id="urq" type="search" placeholder="Ürün adı veya barkod ara" aria-label="Ürün adı veya barkod ara" autocomplete="off" style="width:100%;margin:8px 0">
+<p id="ursum" role="status"></p><div id="urlist"></div>
+<button type="button" id="urmore" class="wide">Daha fazla göster</button>
 </section>
 <section id="rapor" hidden>
 <button type="button" id="rpback">‹ Stok</button>
@@ -1364,7 +1370,7 @@ window.geri=()=>{
   if(!$('kul').hidden&&$('sydlg').style.display==='none'){kulshow(false);return}
   if($('toplu').style.display!=='none'){tpkapa();return}
   if($('sydlg').style.display!=='none'){hide('sydlg');return}
-  if(!$('sayim').hidden||!$('rapor').hidden){stshow('stok');return}
+  if(!$('sayim').hidden||!$('rapor').hidden||!$('urunler').hidden){stshow('stok');return}
   if(!$('stok').hidden){stshow('');return}
   if(!$('confirm').hidden){$('confirm').hidden=true;return}
   if(!$('set').hidden){
@@ -1543,9 +1549,32 @@ $('sycam').onclick=async()=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(syopening||syscan.acik))sycamOff()});
 $('syform').onsubmit=e=>{e.preventDefault();const v=$('sycode').value.trim();if(v){$('sycode').value='';$('sycode').blur();sykamera=false;sylook(v)}};
-function stshow(id){document.title=id?'Stok':'menu';$('menu').hidden=!!id;$('stok').hidden=id!=='stok';$('sayim').hidden=id!=='sayim';$('rapor').hidden=id!=='rapor';if(id==='rapor')rapor(true);sycamOff();if(id==='sayim'){sysay('');sylist()}scrollTo(0,0)}
+function stshow(id){document.title=id?'Stok':'menu';$('menu').hidden=!!id;$('stok').hidden=id!=='stok';$('sayim').hidden=id!=='sayim';$('rapor').hidden=id!=='rapor';$('urunler').hidden=id!=='urunler';if(id==='urunler'){$('urq').value='';urciz(true)}if(id==='rapor')rapor(true);sycamOff();if(id==='sayim'){sysay('');sylist()}scrollTo(0,0)}
 $('gostok').onclick=$('syback').onclick=()=>stshow('stok');
 $('gosayim').onclick=()=>stshow('sayim');
+// Tüm ürünler: ada göre sıralı; binlerce ürün telefonu yormasın diye 100'er gösterilir.
+let urliste=[],uradet=0;
+function urciz(bastan){
+  const box=$('urlist');
+  if(bastan){
+    const q=$('urq').value.trim().toLocaleLowerCase('tr').split(/\s+/);
+    urliste=[...products].filter(([k,p])=>{const m=(p[0]+' '+k).toLocaleLowerCase('tr');return q.every(x=>m.includes(x))}).sort((a,b)=>a[1][0].localeCompare(b[1][0],'tr'));
+    uradet=0;box.textContent='';
+  }
+  for(const [k,p] of urliste.slice(uradet,uradet+100)){
+    const satir=el('div'),sol=el('div'),kod=el('small',k),fiyat=el('b',tl(priceOf(k)));
+    satir.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid #8884';
+    sol.style.cssText='min-width:0;overflow-wrap:anywhere';kod.style.cssText='display:block;opacity:.7';fiyat.style.whiteSpace='nowrap';
+    sol.append(el('span',p[0]),kod);satir.append(sol,fiyat);box.append(satir);
+  }
+  uradet=Math.min(uradet+100,urliste.length);
+  $('ursum').textContent=urliste.length?urliste.length+' ürün':'Ürün bulunamadı.';
+  $('urmore').hidden=uradet>=urliste.length;
+}
+$('gourun').onclick=()=>stshow('urunler');
+$('urback').onclick=()=>stshow('stok');
+$('urq').oninput=()=>urciz(true);
+$('urmore').onclick=()=>urciz();
 $('stback').onclick=()=>stshow('');
 function catSave(next){if(put('kategoriler',next)){cats=next;klist()}}
 function catEdit(old,draft){
