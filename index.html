@@ -679,7 +679,7 @@ if(typeof document!=='undefined'){
 (()=>{
 const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(k==='added'||k==='prices')bulutIzle(k,v);return true}catch(e){say('Telefona kaydedilemedi.');return false}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(k==='added'||k==='prices')bulutIzle(k,v);if(k==='favs'||k==='adresler'||k==='kategoriler')ayarIzle();return true}catch(e){say('Telefona kaydedilemedi.');return false}};
 const say=t=>$('msg').textContent=t;
 const fmt=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const tl=n=>fmt(n)+' TL';
@@ -1705,6 +1705,40 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)dogrula()}
 // /urunler: surum (tam yükleme zamanı), ana (tüm liste), degisen (sonradan elle değişenler). Kimin yazabileceğine sunucudaki kurallar karar verir.
 var bizlenen={added:new Map(get('added',[]).map(([k,v])=>[k,JSON.stringify(v)])),prices:new Map(get('prices',[]).map(([k,v])=>[k,JSON.stringify(v)]))},bzaman,bmesgul=false,bsessiz=false;
 const cevrimici=()=>!!aktif&&aktif.rol!=='cevrimdisi';
+// Hızlı satış, adresler ve kategoriler: /urunler/ayar altında durur. Yalnızca yönetici yazar.
+// ayartaban = bu telefonun sunucuyla en son eşitlediği hali; neyin telefonda değiştiği buradan anlaşılır.
+const AYARLAR=['favs','adresler','kategoriler'];
+const ayarYerel=()=>({favs,adresler,kategoriler:cats});
+const ayarTaban=()=>({favs:[],adresler:[],kategoriler:[],...get('ayartaban',{})});
+const ayarKirli=()=>{const y=ayarYerel(),t=ayarTaban();return AYARLAR.some(k=>JSON.stringify(y[k])!==JSON.stringify(t[k]))};
+function ayarIzle(){if(bizlenen&&!bsessiz&&aktif?.y)bulutZamanla()}
+// yerel: telefon, taban: son eşitleme, sunucu: online liste.
+function ayarBirlestir(yerel,taban,sunucu,yonetici){
+  if(!sunucu)return yerel;
+  const eklenen=yerel.filter(x=>!taban.includes(x));
+  if(!yonetici)return[...sunucu,...eklenen.filter(x=>!sunucu.includes(x))];
+  const silinen=new Set(taban.filter(x=>!yerel.includes(x)));
+  const degisti=JSON.stringify(yerel)!==JSON.stringify(taban);
+  const ilk=(degisti?yerel:sunucu).filter(x=>!silinen.has(x)),ikinci=(degisti?sunucu.filter(x=>!taban.includes(x)):eklenen);
+  return[...new Set([...ilk,...ikinci])];
+}
+let ayarSira=Promise.resolve();
+function ayarEsitle(){const is=ayarSira.then(ayarEsitle_);ayarSira=is.catch(()=>{});return is}
+async function ayarEsitle_(){
+  const ham=await bistek('/ayar'),sunucu=ham?JSON.parse(ham):null,yon=!!aktif.y;
+  if(!sunucu&&!yon)return;
+  const yerel=ayarYerel(),taban=ayarTaban(),son={};
+  for(const k of AYARLAR)son[k]=ayarBirlestir(yerel[k],taban[k],sunucu&&(sunucu[k]||[]),yon);
+  if(yon&&(!sunucu||AYARLAR.some(k=>JSON.stringify(son[k])!==JSON.stringify(sunucu[k]))))await bistek('/ayar','PUT',JSON.stringify(son));
+  // İstek sürerken telefonda yapılan değişiklik ezilmesin.
+  if(JSON.stringify(ayarYerel())!==JSON.stringify(yerel)){bulutZamanla();return}
+  bsessiz=true;
+  favs=son.favs;adresler=son.adresler;cats=son.kategoriler;
+  for(const k of AYARLAR)put(k,son[k]);
+  bsessiz=false;
+  put('ayartaban',yon?son:{favs:sunucu.favs||[],adresler:sunucu.adresler||[],kategoriler:sunucu.kategoriler||[]});
+  quick();favList();favSearch();adrciz();klist();
+}
 function bulutIzle(ad,liste){
   if(!bizlenen)return;
   const yeni=new Map(liste.map(([k,v])=>[k,JSON.stringify(v)])),eski=bizlenen[ad];bizlenen[ad]=yeni;
@@ -1713,10 +1747,11 @@ function bulutIzle(ad,liste){
   if(degisen.length){put('bkuyruk',[...new Set([...get('bkuyruk',[]),...degisen])]);bulutZamanla()}
 }
 function bulutZamanla(){clearTimeout(bzaman);bzaman=setTimeout(async()=>{
-  if(!cevrimici()||!izin('fiyatd')||!(aktif.y&&get('btam',false)||get('bkuyruk',[]).length))return;
+  const urunVar=()=>izin('fiyatd')&&!!(aktif.y&&get('btam',false)||get('bkuyruk',[]).length),ayarVar=()=>!!aktif.y&&ayarKirli();
+  if(!cevrimici()||!(urunVar()||ayarVar()))return;
   if(bmesgul){bulutZamanla();return}
   bmesgul=true;
-  try{await bulutGonder();bdurum('Online veritabanı güncellendi.')}catch(e){bdurum('Online\'a gönderilemedi: '+bhata(e)+' Sonra yeniden denenecek.')}finally{bmesgul=false}
+  try{if(urunVar())await bulutGonder();if(aktif.y)await ayarEsitle();bdurum('Online veritabanı güncellendi.')}catch(e){bdurum('Online\'a gönderilemedi: '+bhata(e)+' Sonra yeniden denenecek.')}finally{bmesgul=false}
 },1500)}
 const bdurum=t=>{$('bdurum').textContent=$('bmsg').textContent=t};
 const bhata=e=>e.message==='IZIN'?'Sunucu izin vermedi.':/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_DISABLED|USER_NOT_FOUND/.test(e.message)?'Oturum geçersiz. Yeniden giriş yap.':fhata(e);
@@ -1726,8 +1761,8 @@ async function bulutGonder(){
   if(aktif.y&&get('btam',false)){
     if(!products.size)return;
     const surum=Date.now();put('btam',false);put('bkuyruk',[]);
-    try{await bistek('','PUT',{surum,ana:JSON.stringify([...products].map(([k,p])=>[k,p[0],priceOf(k)]))})}catch(e){put('btam',true);throw e}
-    put('bsurum',surum);
+    try{await bistek('','PUT',{surum,ayar:JSON.stringify(ayarYerel()),ana:JSON.stringify([...products].map(([k,p])=>[k,p[0],priceOf(k)]))})}catch(e){put('btam',true);throw e}
+    put('bsurum',surum);put('ayartaban',ayarYerel());
   }
   const kuyruk=get('bkuyruk',[]).filter(k=>products.has(k));
   if(kuyruk.length){
@@ -1755,7 +1790,7 @@ $('bguncelle').onclick=async()=>{
   if(bmesgul)return;
   if(!cevrimici()){bdurum('Güncellemek için internet varken yeniden giriş yap.');dogrula();return}
   bmesgul=true;bdurum('Güncelleniyor…');
-  try{if(izin('fiyatd'))await bulutGonder();bdurum(await bulutCek())}catch(e){bdurum('Güncellenemedi: '+bhata(e))}finally{bmesgul=false}
+  try{if(izin('fiyatd'))await bulutGonder();const sonuc=await bulutCek();await ayarEsitle();bdurum(sonuc+' Hızlı satış, adresler ve kategoriler eşitlendi.')}catch(e){bdurum('Güncellenemedi: '+bhata(e))}finally{bmesgul=false}
 };
 $('byukle').onclick=()=>{
   if(!products.size){bdurum('Telefonda ürün yok.');return}
