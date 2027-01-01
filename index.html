@@ -803,7 +803,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='7.6', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='7.7', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -1644,6 +1644,7 @@ function elleKart(s,si){
     const eksi=btn('−',()=>adet(-1),'sipa'),arti=btn('+',()=>adet(1),'sipa');eksi.setAttribute('aria-label','Adet azalt');arti.setAttribute('aria-label','Adet artır');
     sira.append(ad,eksi,say_,arti);goster();sat.append(sira,ipucu);kart.append(sat);
   });
+  kart.append(btn('➕ Satır ekle',()=>{s.kalemler.push(bosSatir());taslakYaz();sipCiz();sipOdak(s,s.kalemler.length-1)},'wide'));
   const uc=el('div',undefined,'sipuc');
   uc.append(btn('Vazgeç',()=>{const sil=()=>{sip.splice(sip.indexOf(s),1);sipBitti()};s.kalemler.some(x=>x.ad.trim())?sure('Yazılan sipariş silinsin mi?',sil):sil()}),
     btn('💾 Siparişi kaydet',()=>{
