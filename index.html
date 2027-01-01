@@ -172,7 +172,7 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 .sipa{display:inline-block;margin:0 4px 4px 0;font-size:14px;padding:8px;text-align:left}
 #siptara{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px;margin:8px 0;border:2px solid var(--accent);border-radius:10px;font-size:20px}#siptara[hidden]{display:none}
 .donen{width:48px;height:48px;border:6px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:don 1s linear infinite}@keyframes don{to{transform:rotate(360deg)}}
-#fmenu .big,#fgelen .big{display:block;width:100%;min-height:72px;margin-bottom:12px;text-align:center}#fliste label{display:block}#fgelen label.big{box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer}#fkayar input{margin-top:6px}#sipmenu .big{display:block;min-height:80px;margin-bottom:12px}#sdlist button,#siparis button.wide,#siplist button{display:block;width:100%;margin-bottom:6px}
+#fmenu .big,#fgelen .big{display:block;width:100%;min-height:72px;margin-bottom:12px;text-align:center}#gogelen{display:none!important}#fliste label{display:block}#fgelen label.big{box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer}#fkayar input{margin-top:6px}#sipmenu .big{display:block;min-height:80px;margin-bottom:12px}#sdlist button,#siparis button.wide,#siplist button{display:block;width:100%;margin-bottom:6px}
 </style>
 <h1>Satış</h1>
 <div id="brand" hidden></div>
@@ -181,6 +181,7 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 <section id="fmenu" hidden><button type="button" id="fm_geri">‹ Ana menü</button><h2>📄 Fatura</h2><button type="button" id="gogelen" class="big">📥 Gelen Ürün</button><button type="button" id="gohfiyat" class="big">🏷️ Ürün Fiyat Ayarla</button></section>
 <section id="fhizli" hidden><button type="button" id="hf_geri">‹ Fatura</button><h2>🏷️ Ürün Fiyat Ayarla</h2>
 <div id="hfstrip" hidden style="height:170px;overflow:hidden"><video id="hfvideo" playsinline muted style="width:100%;height:100%;object-fit:cover"></video></div>
+<button type="button" id="hfac" class="big" hidden>📷 Barkod okut</button>
 <input id="hfkod" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="Barkod okut ya da yaz">
 <div id="hfalan" hidden><p><b id="hfad"></b></p><input id="hffiyat" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="Fiyat, sonra Enter"><button type="button" id="hfiptal">Vazgeç</button></div>
 <p id="hfmsg" role="status"></p><div id="hfliste"></div>
@@ -826,7 +827,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='8.4', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='8.6', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -1296,7 +1297,7 @@ const YETKILER=[['pos','Satış ekranı',true],['fiyat','Fiyat gör',true],['his
 const AYARYETKI=[['a_kat','Kategoriler',true,'kpage','kopen'],['a_adr','Adresler',true,'adrpage','adropen'],['a_hizli','Hızlı satış',true,'fpage','fopen'],['a_tema','Tema',false,'tpage','topen'],['a_firma','Firma',false,'mpage','mopen'],['a_fis','Fiş düzeni ve yazıcı',false,'rpage','ropen'],['a_urun','Kayıtlı ürünler',true,'upage','uopen'],['a_terazi','Terazi barkodu',false,'zpage','zopen'],['a_etiket','Etiket düzeni',false,'lpage','lopen'],['a_db','Veritabanı',true,'dpage','dopen'],['a_log','Kullanıcı log',false,'logpage','logac']];
 const acikMi=(yetki,a)=>{const x=AYARYETKI.find(x=>x[0]===a);return(yetki?.[a]??(x?x[2]:false))===true};
 // Menü içindeki düğmeler. Kaydı olmayan eski kullanıcıda açık sayılır; üst yetki kapalıysa hepsi kapalıdır.
-const ALTYETKI={fatura:[['b_gelen','Gelen Ürün','gogelen'],['b_hfiyat','Ürün Fiyat Ayarla','gohfiyat'],['b_ffiyat','Fiyatları ayarla','gofayar']],stok:[['b_sayim','Sayım','gosayim'],['b_rapor','Sayım raporu','gorapor'],['b_urun','Ürünler','gourun']],siparis:[['b_sipal','Sipariş Al','gosiparis'],['b_siplist','Siparişler','gosiplist'],['b_sipdetay','Sipariş Detayları','gosipdetay']]};
+const ALTYETKI={fatura:[['b_hfiyat','Ürün Fiyat Ayarla','gohfiyat'],['b_ffiyat','Fiyatları ayarla','gofayar']],stok:[['b_sayim','Sayım','gosayim'],['b_rapor','Sayım raporu','gorapor'],['b_urun','Ürünler','gourun']],siparis:[['b_sipal','Sipariş Al','gosiparis'],['b_siplist','Siparişler','gosiplist'],['b_sipdetay','Sipariş Detayları','gosipdetay']]};
 const ALTLISTE=Object.entries(ALTYETKI).flatMap(([ust,l])=>l.map(x=>[...x,ust]));
 const TUMYETKI=[...YETKILER,...ALTLISTE.map(x=>[x[0],x[1],true]),...AYARYETKI];
 const altAcik=(yetki,a)=>yetki?.[ALTLISTE.find(x=>x[0]===a)[3]]===true&&yetki[a]!==false;
@@ -1903,10 +1904,10 @@ $('fkaydet').onclick=async()=>{
 };
 // ---- Fatura: barkod okut, fiyat yaz, listele (ürün fiyatını DEĞİŞTİRMEZ) ----
 let hfoku=null,hfk='',hfson='',hfz=0,hfgor=false,hfl=get('hfliste',[]);
-function hfKapat(){if(hfoku)hfoku.kapat();const s=$('hfstrip');if(s)s.hidden=true}
+function hfKapat(){if(hfoku)hfoku.kapat();const s=$('hfstrip');if(s)s.hidden=true;const d=$('hfac');if(d)d.hidden=!!hfk}
 async function hfBekle(){
   hfk='';$('hfalan').hidden=true;$('hfkod').hidden=false;$('hfkod').value='';$('hfkod').focus();
-  $('hfstrip').hidden=false;hfoku=hfoku||new Okuyucu($('hfvideo'));
+  $('hfstrip').hidden=false;$('hfac').hidden=true;hfoku=hfoku||new Okuyucu($('hfvideo'));
   try{await hfoku.ac(k=>{if(k===hfson&&Date.now()-hfz<3000)return;hfKod(k)},hfKapat)}catch(e){hfKapat();$('hfmsg').textContent='Kamera açılamadı, barkodu yaz.'}
 }
 function hfKod(k){
@@ -1979,6 +1980,7 @@ $('hffiyat').onkeydown=e=>{
   hfl.push({k:hfk,a:products.get(hfk)?.[0]||'',f:round(v)});put('hfliste',hfl);hfgor=false;hfCiz();
   $('hfmsg').textContent='Listeye eklendi.';hfson=hfk;hfz=Date.now();hfBekle();
 };
+$('hfac').onclick=()=>{hfgor=false;hfson='';$('hfmsg').textContent='';hfCiz();hfBekle()};
 $('hfiptal').onclick=()=>{hfson=hfk;hfz=Date.now();$('hfmsg').textContent='';hfBekle()};
 $('hfcevir').onclick=()=>{hfgor=true;hfk='';hfKapat();$('hfalan').hidden=true;$('hfkod').hidden=false;$('hfkod').blur();hfCiz()};
 $('hfpdf').onclick=()=>{
