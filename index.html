@@ -165,6 +165,8 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 .sipf{display:block;text-align:center;border-radius:6px;box-sizing:border-box;margin-bottom:8px}
 .sipk{border:2px solid var(--accent);border-radius:10px;padding:10px;margin-bottom:14px;background:var(--card)}
 .sipt{font-weight:700;text-align:right}
+.sipr .sipsay{min-width:30px;text-align:center;font-size:18px}.sipr .sipa{min-width:42px;font-size:20px;text-align:center}
+.sipuc{display:flex;gap:6px;margin-top:10px}.sipuc button{flex:1;min-height:48px;padding:6px;margin:0;text-align:center}
 .sips{border-bottom:1px solid var(--line);padding:8px 0}.sips input{margin-bottom:4px}
 .sipr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sipr input{width:0;flex:1;min-width:0;margin:0}.sipr input.sipm{flex:0 0 58px}.sipr .sipa{margin:0}
 .sipa{display:inline-block;margin:0 4px 4px 0;font-size:14px;padding:8px;text-align:left}
@@ -174,7 +176,7 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 </style>
 <h1>Satış</h1>
 <div id="brand" hidden></div>
-<section id="menu"><h2 id="mbrand">CeSapp</h2><button type="button" id="gosale" class="big">🛒 Satış</button><button type="button" id="gostok" class="big">📦 Stok</button><button type="button" id="gosipmenu" class="big" hidden>🧾 Sipariş</button><button type="button" id="gokul" class="big" hidden>👤 Kullanıcılar</button><button type="button" id="tabset" class="big plain">⚙️ Ayarlar</button><button type="button" id="bguncelle" class="big plain">🔄 Veritabanını güncelle</button><p id="bdurum" role="status"></p><button type="button" id="gcikis" aria-label="Çıkış yap"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Çıkış</button></section>
+<section id="menu"><h2 id="mbrand">CeSapp</h2><button type="button" id="gosale" class="big">🛒 Satış</button><button type="button" id="gostok" class="big">📦 Stok</button><button type="button" id="gosipmenu" class="big" hidden>🧾 Sipariş</button><button type="button" id="gomail" class="big" hidden>📧 Mail</button><button type="button" id="gokul" class="big" hidden>👤 Kullanıcılar</button><button type="button" id="tabset" class="big plain">⚙️ Ayarlar</button><button type="button" id="bguncelle" class="big plain">🔄 Veritabanını güncelle</button><p id="bdurum" role="status"></p><button type="button" id="gcikis" aria-label="Çıkış yap"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Çıkış</button></section>
 <nav class="pay" hidden><button type="button" id="gomenu" aria-label="Ana menü">☰</button><button id="tabpos" aria-pressed="true">Satış</button><button id="tabfiyat" aria-pressed="false">Fiyat gör</button><button id="tabhist" aria-pressed="false">Satışlar</button></nav>
 <section id="sipmenu" hidden>
 <button type="button" id="smgeri">‹ Ana menü</button>
@@ -183,6 +185,7 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 </section>
 <section id="siparis" hidden>
 <button type="button" id="sipgeri">‹ Sipariş</button>
+<div id="sipelleyer"></div>
 <h2>📷 Defterden Sipariş Aktar</h2>
 <label class="big sipf">📷 Kamerayla fotoğraf çek<input type="file" id="sipkamera" accept="image/*" capture="environment" hidden></label>
 <label class="big sipf">🖼 Galeriden fotoğraf seç<input type="file" id="sipgaleri" accept="image/*" hidden></label>
@@ -207,6 +210,22 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 <div class="pay" id="sdsekme"><button type="button" id="sdgun" aria-pressed="true">Güne göre</button><button type="button" id="sdadres" aria-pressed="false">Adrese göre</button></div>
 <p id="sdmsg" role="status"></p>
 <div id="sdlist"></div>
+</section>
+<section id="mail" hidden>
+<button type="button" id="mlgeri">‹ Ana menü</button>
+<h2>📧 Mail</h2>
+<div class="pay"><button type="button" id="mlmesaj" aria-pressed="true">Mesajlar</button><button type="button" id="mliban" aria-pressed="false">IBAN</button></div>
+<div id="ibansayfa" hidden>
+<p id="ibanmsg" role="status"></p>
+<div id="ibanlist"></div>
+<button type="button" id="ibanekle" class="wide main">➕ IBAN ekle</button>
+</div>
+<div id="mesajsayfa">
+<button type="button" id="mlyenile" class="wide main">Yenile</button>
+<p id="mlmsg" role="status"></p>
+<div id="mllist"></div>
+<details id="mlayar"><summary>Gmail bağlantısı</summary><input id="mladres" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="Gmail bağlantı adresi" autocapitalize="off"><button type="button" id="mlkaydet" class="wide">Adresi kaydet</button></details>
+</div>
 </section>
 <section id="stok" hidden>
 <button type="button" id="stback">‹ Ana menü</button>
@@ -784,7 +803,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='6.8', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='7.2', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -1207,7 +1226,7 @@ function history(){
 }
 new ResizeObserver(()=>reveal()).observe($('list-area'));
 // Yetkiler. Yönetici her şeyi yapabilir; [anahtar, ad, yeni kullanıcıda açık mı]
-const YETKILER=[['pos','Satış ekranı',true],['fiyat','Fiyat gör',true],['hist','Satışlar listesi',true],['toplam','Satış toplamları ve indirme',false],['stok','Stok (sayım ve rapor)',true],['siparis','Sipariş',false],['set','Ayarlar',true],['guncelle','Veritabanını güncelle',true],['iskonto','İskonto yapma',true],['iade','Ürün iadesi',true],['sil','Satır silme ve satışı temizleme',true],['fiyatd','Fiyat değiştirme (tüm telefonlara işlenir)',false]];
+const YETKILER=[['pos','Satış ekranı',true],['fiyat','Fiyat gör',true],['hist','Satışlar listesi',true],['toplam','Satış toplamları ve indirme',false],['stok','Stok (sayım ve rapor)',true],['siparis','Sipariş',false],['set','Ayarlar',true],['guncelle','Veritabanını güncelle',true],['mail','Mail: Mesajlar (Gmail\'i okuma)',false],['iban','Mail: IBAN görme',false],['iskonto','İskonto yapma',true],['iade','Ürün iadesi',true],['sil','Satır silme ve satışı temizleme',true],['fiyatd','Fiyat değiştirme (tüm telefonlara işlenir)',false]];
 // Ayarlar içindeki sayfalar: [anahtar, ad, varsayılan, sayfa, düğme]. Kaydı olmayan eski kullanıcıda varsayılan geçerli.
 const AYARYETKI=[['a_kat','Kategoriler',true,'kpage','kopen'],['a_adr','Adresler',true,'adrpage','adropen'],['a_hizli','Hızlı satış',true,'fpage','fopen'],['a_tema','Tema',false,'tpage','topen'],['a_firma','Firma',false,'mpage','mopen'],['a_fis','Fiş düzeni ve yazıcı',false,'rpage','ropen'],['a_urun','Kayıtlı ürünler',true,'upage','uopen'],['a_terazi','Terazi barkodu',false,'zpage','zopen'],['a_etiket','Etiket düzeni',false,'lpage','lopen'],['a_db','Veritabanı',true,'dpage','dopen']];
 const acikMi=(yetki,a)=>{const x=AYARYETKI.find(x=>x[0]===a);return(yetki?.[a]??(x?x[2]:false))===true};
@@ -1225,7 +1244,7 @@ const yetkiyok=()=>say('Bu işlem için yetkin yok.');
 function tab(name){
   if(name!=='menu'&&!izin(name))return;
   document.body.classList.toggle('sale',name==='pos');panel(false);
-  $('sipmenu').hidden=$('siparis').hidden=$('siparisler').hidden=$('sipdetaylar').hidden=true;$('menu').hidden=name!=='menu';document.title=name==='menu'?'menu':'Satış';document.querySelector('nav').hidden=name==='menu'||name==='set';$('brand').hidden=name==='menu'||!firm.name;
+  $('mail').hidden=$('sipmenu').hidden=$('siparis').hidden=$('siparisler').hidden=$('sipdetaylar').hidden=true;$('menu').hidden=name!=='menu';document.title=name==='menu'?'menu':'Satış';document.querySelector('nav').hidden=name==='menu'||name==='set';$('brand').hidden=name==='menu'||!firm.name;
   for(const n of ['pos','fiyat','hist','set']){$(n).hidden=n!==name;$('tab'+n).setAttribute('aria-pressed',n===name)}
   $('mbrand').textContent=firm.name||'CeSapp';scrollTo(0,0);
   
@@ -1438,6 +1457,7 @@ window.geri=()=>{
   if($('toplu').style.display!=='none'){tpkapa();return}
   if($('sydlg').style.display!=='none'){hide('sydlg');return}
   if(!$('sayim').hidden||!$('rapor').hidden||!$('urunler').hidden){stshow('stok');return}
+  if(!$('mail').hidden){tab('menu');return}
   if(!$('sipdetaylar').hidden){sdGeri();return}
   if(!$('siparis').hidden||!$('siparisler').hidden){sipMenuAc();return}
   if(!$('sipmenu').hidden){tab('menu');return}
@@ -1531,13 +1551,163 @@ function siparisKur(o,i,d){
   }
   return{musteri:adres||o.customer||'Müşteri '+(i+1),kalemler};
 }
+// ---- Elle sipariş: giriş -> liste (ilk hali / düzenli hali) -> onay ----
+// "5 ekmek", "5ekmek" adettir; "5 lt su", "5lt", "3lü" adet değildir.
+function adetAyir(metin){
+  const t=String(metin).trim().replace(/\s+/g,' '),m=t.match(/^(\d{1,3})\s*(?:x\s+|adet\s+|tane\s+)?(\p{L}.*)$/iu);
+  if(!m||/^(lt|l|litre|kg|kilo|gr|g|gram|ml|cl|cc|li|lı|lu|lü)(?!\p{L})/iu.test(m[2]))return null;
+  return{m:Number(m[1]),ad:m[2]};
+}
+function elleListe(s){
+  const d=s.duzenli?sozluk():null;
+  return s.kalemler.filter(x=>x.ad.trim()).map(x=>{
+    const a=adetAyir(x.ad),ad=x.ad.trim();
+    if(s.duzenli)return{a:duzelt(a?a.ad:ad,d),m:a&&x.m===1?a.m:x.m};
+    // İlk giriş hali: yazıldığı gibi; başında sayı varsa ayrıca "1 ×" eklenmez.
+    return{a:ad,m:x.m===1&&a?0:x.m};
+  });
+}
+const bosSatir=()=>({ad:'',m:1,guven:1});
+function sipOdak(s,i){document.querySelector('[data-elle="'+sip.indexOf(s)+'-'+i+'"]')?.focus()}
+function elleKart(s,si){
+  const kart=el('div',undefined,'sipk');
+  if(s.asama==='onay'){
+    const l=elleListe(s);
+    kart.append(btn(s.duzenli?'↩ İlk giriş hali':'✨ Düzenli hali',()=>{s.duzenli=!s.duzenli;taslakYaz();sipCiz()},'wide'),
+      el('b',(s.musteri.trim()||'Müşteri')+(s.duzenli?' · düzenli':' · ilk giriş')),
+      ...l.map(x=>el('p',(x.m?qtxt(x.m)+' × ':'')+x.a,'sips')));
+    const uc=el('div',undefined,'sipuc');
+    uc.append(btn('🗑 Sil',()=>sure('Bu sipariş silinsin mi?',()=>{sip.splice(sip.indexOf(s),1);sipBitti()})),
+      btn('✏️ Düzenle',()=>{s.asama='giris';s.duzenli=false;taslakYaz();sipCiz()}),
+      btn('✔ Onayla',()=>sipKaydet(sip.indexOf(s)),'main'));
+    kart.append(uc);return kart;
+  }
+  const adres=input(s.musteri,'Adres veya müşteri');adres.placeholder='Adres veya müşteri';adres.setAttribute('list','sipadresler');
+  adres.oninput=()=>{s.musteri=adres.value};adres.onchange=taslakYaz;
+  s.kalemler.forEach((x,i)=>{
+    const sat=el('div',undefined,'sips'),sira=el('div',undefined,'sipr'),ad=input(x.ad,'Ürün adı'),ipucu=el('small'),say_=el('b',qtxt(x.m),'sipsay');
+    ad.placeholder='Ürün (örn. 5 ekmek)';ad.dataset.elle=si+'-'+i;ad.enterKeyHint='next';ad.autocapitalize='off';
+    const goster=()=>{const a=adetAyir(x.ad);ipucu.textContent=a&&x.m===1?'→ '+a.m+' adet '+a.ad:''};
+    ad.oninput=()=>{x.ad=ad.value;goster()};ad.onchange=taslakYaz;
+    ad.onkeydown=e=>{
+      if(e.key!=='Enter')return;e.preventDefault();if(!x.ad.trim())return;
+      if(!s.kalemler[i+1]||s.kalemler[i+1].ad.trim()){s.kalemler.splice(i+1,0,bosSatir());taslakYaz();sipCiz()}
+      sipOdak(s,i+1);
+    };
+    const adet=n=>{x.m=Math.max(1,x.m+n);say_.textContent=qtxt(x.m);goster();taslakYaz()};
+    const eksi=btn('−',()=>adet(-1),'sipa'),arti=btn('+',()=>adet(1),'sipa');eksi.setAttribute('aria-label','Adet azalt');arti.setAttribute('aria-label','Adet artır');
+    sira.append(ad,eksi,say_,arti);goster();sat.append(sira,ipucu);kart.append(sat);
+  });
+  const uc=el('div',undefined,'sipuc');
+  uc.append(btn('Vazgeç',()=>{const sil=()=>{sip.splice(sip.indexOf(s),1);sipBitti()};s.kalemler.some(x=>x.ad.trim())?sure('Yazılan sipariş silinsin mi?',sil):sil()}),
+    btn('💾 Siparişi kaydet',()=>{
+      s.kalemler=s.kalemler.filter(x=>x.ad.trim());
+      if(!s.kalemler.length){s.kalemler=[bosSatir()];sipCiz();sipOdak(s,0);sipde('Önce bir ürün yaz.');return}
+      s.asama='onay';s.duzenli=false;sipde('');taslakYaz();sipCiz();document.activeElement?.blur();$('sipelleyer').scrollIntoView();
+    },'main'));
+  kart.prepend(adres);kart.append(uc);return kart;
+}
+// ---- Mail: yöneticinin Gmail'i, kendi Apps Script adresi üzerinden okunur. Mailler kaydedilmez. ----
+const mlde=t=>$('mlmsg').textContent=t;
+const mladresiMi=a=>a.startsWith('https://script.google.com/');
+async function mailCek(){
+  if(!izin('mail'))return;
+  $('mlayar').hidden=!aktif.y;
+  $('mllist').textContent='';
+  if(!cevrimici()){mlde('Mailleri görmek için internet gerekli.');return}
+  mlde('Yükleniyor…');$('mlyenile').disabled=true;
+  const iptal=new AbortController(),zaman_=setTimeout(()=>iptal.abort(),60000);
+  try{
+    const t=(await jeton(aktif.rt)).idToken,adres=await vt('/siparisayar/mail',t)||'';
+    $('mladres').value=adres;
+    if(!mladresiMi(adres)){mlde(aktif.y?'Gmail henüz bağlı değil. Aşağıya bağlantı adresini kaydet.':'Gmail henüz bağlanmamış. Yöneticiye söyle.');$('mlayar').open=!!aktif.y;return}
+    // Apps Script için düz metin gövde: ek başlık gönderilmez.
+    const r=await fetch(adres,{method:'POST',body:JSON.stringify({token:t}),signal:iptal.signal}),j=await r.json();
+    if(j.error)throw new Error(j.error);
+    mlde((j.hesap||'')+(j.mails.length?' · '+j.mails.length+' mail':' · Mail yok.'));
+    for(const m of j.mails){
+      const d=el('details',undefined,'sipk'),b=el('summary');
+      b.append(el('b',(m.okunmadi?'● ':'')+(m.konu||'(konu yok)')),el('div',m.kimden),el('small',zaman(m.tarih)));
+      const g=el('p',m.metin);g.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';
+      d.append(b,g);$('mllist').append(d);
+    }
+  }catch(e){mlde(e.name==='SyntaxError'||agyok(e)?'Gmail bağlantısına ulaşılamadı. Adresi ve "Erişimi olanlar: Herkes" ayarını kontrol et.':bhata(e))}
+  finally{clearTimeout(zaman_);$('mlyenile').disabled=false}
+}
+// IBAN: yönetici ekler, yetkisi olanlar görüp kopyalar. Son liste internet yokken de gösterilir.
+let ibanlar=[];
+const ibanYaz=v=>v.replace(/(.{4})/g,'$1 ').trim();
+function ibanGecerli(v){
+  if(!/^TR\d{24}$/.test(v))return false;
+  let k=0;for(const c of v.slice(4)+'2927'+v.slice(2,4))k=(k*10+Number(c))%97;
+  return k===1;
+}
+async function kopyala(t){
+  try{await navigator.clipboard.writeText(t)}catch(e){const a=el('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok){$('ibanmsg').textContent='Kopyalanamadı. Numaraya basılı tutarak kopyala.';return}}
+  $('ibanmsg').textContent='IBAN kopyalandı.';
+}
+function ibanCiz(){
+  const kok=$('ibanlist');kok.textContent='';$('ibanekle').hidden=!aktif?.y;
+  if(!ibanlar.length)kok.append(el('p',aktif?.y?'Henüz IBAN eklemedin.':'Yönetici henüz IBAN eklememiş.'));
+  ibanlar.forEach((x,i)=>{
+    const d=el('div',undefined,'sipk'),no=el('p',ibanYaz(x.iban));no.style.cssText='font-size:18px;font-weight:700;overflow-wrap:anywhere;user-select:all';
+    d.append(el('b',x.ad),no,btn('📋 IBAN kopyala',()=>kopyala(x.iban),'wide main'));
+    if(aktif?.y)d.append(btn('✏️ Düzenle',()=>ibanForm(i),'wide'),btn('🗑 Sil',()=>sure(x.ad+' IBAN\'ı silinsin mi?',()=>ibanKaydet(ibanlar.filter(y=>y!==x))),'wide'));
+    kok.append(d);
+  });
+}
+async function ibanKaydet(l){
+  try{await vt('/siparisayar/iban',(await jeton(aktif.rt)).idToken,'PUT',l);ibanlar=l;put('ibanlar',l);ibanCiz();$('ibanmsg').textContent='Kaydedildi.';return true}
+  catch(e){$('ibanmsg').textContent='Kaydedilemedi: '+bhata(e);return false}
+}
+function ibanForm(i){
+  const x=ibanlar[i],ad=input(x?.ad||'','Hesap sahibi / banka'),no=input(x?ibanYaz(x.iban):'TR','IBAN'),err=el('p','');
+  ad.placeholder='Hesap sahibi ve banka';no.autocapitalize='characters';
+  dlg(el('b',x?'IBAN düzenle':'IBAN ekle'),ad,no,err,
+    btn('Kaydet',async()=>{
+      const a=ad.value.trim(),v=no.value.replace(/\s/g,'').toUpperCase();
+      if(!a){err.textContent='Hesap sahibini yaz.';return}
+      if(!ibanGecerli(v)){err.textContent='IBAN hatalı. TR ile başlayan 26 karakteri kontrol et.';return}
+      const l=[...ibanlar];l[x?i:l.length]={ad:a,iban:v};
+      if(await ibanKaydet(l))hide('sydlg');else err.textContent='Kaydedilemedi. İnterneti ve Firebase kurallarını kontrol et.';
+    },'wide main'),
+    btn('Vazgeç',()=>hide('sydlg')));
+}
+async function ibanCek(){
+  ibanlar=get('ibanlar',[]);$('ibanmsg').textContent='';ibanCiz();
+  if(!cevrimici())return;
+  try{ibanlar=Object.values(await vt('/siparisayar/iban',(await jeton(aktif.rt)).idToken)||{});put('ibanlar',ibanlar);ibanCiz()}
+  catch(e){$('ibanmsg').textContent='IBAN alınamadı: '+bhata(e)}
+}
+function mailSekme(iban){
+  if(!izin(iban?'iban':'mail'))return yetkiyok();
+  $('ibansayfa').hidden=!iban;$('mesajsayfa').hidden=iban;
+  $('mlmesaj').setAttribute('aria-pressed',!iban);$('mliban').setAttribute('aria-pressed',iban);
+  if(iban)ibanCek();else mailCek();
+}
+$('ibanekle').onclick=()=>ibanForm(ibanlar.length);
+$('mlmesaj').onclick=()=>mailSekme(false);
+$('mliban').onclick=()=>mailSekme(true);
+$('gomail').onclick=()=>{
+  if(!izin('mail')&&!izin('iban'))return yetkiyok();
+  $('menu').hidden=true;$('mail').hidden=false;document.title='Mail';scrollTo(0,0);
+  $('mlmesaj').hidden=!izin('mail');$('mliban').hidden=!izin('iban');mailSekme(!izin('mail'));
+};
+$('mlgeri').onclick=()=>tab('menu');
+$('mlyenile').onclick=mailCek;
+$('mlkaydet').onclick=async()=>{
+  const v=$('mladres').value.trim();
+  if(v&&!mladresiMi(v)){mlde('Adres https://script.google.com/ ile başlamalı.');return}
+  try{await vt('/siparisayar/mail',(await jeton(aktif.rt)).idToken,'PUT',v);$('mlayar').open=false;mailCek()}catch(e){mlde('Kaydedilemedi: '+bhata(e))}
+};
 const taslakYaz=()=>idb('readwrite',st=>st.put({sip,sipFoto,sipFotoId},'siptaslak')).catch(()=>sipde('Taslak telefona kaydedilemedi.'));
 function sipCiz(){
-  const kok=$('sipkart');kok.textContent='';
+  const kok=$('sipkart');kok.textContent='';$('sipelleyer').textContent='';
   const dl=el('datalist');dl.id='sipadresler';for(const a of adresler){const o=el('option');o.value=a;dl.append(o)}kok.append(dl);
   $('siptekrar').hidden=!sipFoto||sip.length>0;
   $('sipvazgec').hidden=!sipFoto&&!sip.length;
   sip.forEach((s,si)=>{
+    if(s.elle){$('sipelleyer').append(elleKart(s,si));return}
     const kart=el('div',undefined,'sipk'),baslik=input(s.musteri,'Adres veya müşteri');baslik.setAttribute('list','sipadresler');
     baslik.onchange=()=>{s.musteri=baslik.value;taslakYaz()};kart.append(baslik);
     s.kalemler.forEach((x,i)=>{
@@ -1566,7 +1736,7 @@ async function sipKaydet(si){
   try{
     const t=await sipToken();
     s.id=s.id||sipId();
-    const kayit={z:Date.now(),kim:aktif.mail,musteri:s.musteri.trim()||'Müşteri',kalemler:s.kalemler.filter(x=>x.ad).map(x=>({a:x.ad,m:x.m}))};
+    const kayit={z:Date.now(),kim:aktif.mail,musteri:s.musteri.trim()||'Müşteri',kalemler:s.elle?elleListe(s):s.kalemler.filter(x=>x.ad).map(x=>({a:x.ad,m:x.m}))};
     await vt('/siparisler/'+s.id,t,'PUT',kayit);
     sip.splice(sip.indexOf(s),1);sipBitti();sipde('Sipariş kaydedildi: '+kayit.musteri+'. Sipariş › Siparişler bölümünde.');
   }catch(e){sipde('Kaydedilemedi: '+bhata(e))}finally{sipMesgul=false}
@@ -1687,7 +1857,11 @@ $('sipgeri').onclick=()=>sipMenuAc();
 $('sipkamera').onchange=$('sipgaleri').onchange=sipSec;
 $('siptekrar').onclick=sipAnaliz;
 $('sipvazgec').onclick=()=>sure('Taslak ve fotoğraf silinsin mi?',()=>{sip=[];sipBitti();sipde('')});
-$('sipelle').onclick=()=>{sip.push({musteri:'Müşteri '+(sip.length+1),kalemler:[yeniKalem()]});taslakYaz();sipCiz()};
+$('sipelle').onclick=()=>{
+  let y=sip.find(x=>x.elle&&x.asama==='giris');
+  if(!y){y={elle:true,asama:'giris',duzenli:false,musteri:'',kalemler:[bosSatir()]};sip.unshift(y);taslakYaz()}
+  sipde('');sipCiz();$('sipelleyer').scrollIntoView();sipOdak(y,y.kalemler.length-1);
+};
 $('sipadreskaydet').onclick=async()=>{
   const v=$('sipadres').value.trim();
   if(v&&!v.startsWith('https://')){sipde('Adres https:// ile başlamalı.');return}
@@ -2176,10 +2350,12 @@ function yetki(a){
   $('bdurum').textContent=a.rol==='cevrimdisi'?'Çevrimdışı: yalnızca Satış ve Fiyat gör açık.':'';
   bulutZamanla();
   $('logac').hidden=!a.y;
+  $('gomail').hidden=!izin('mail')&&!izin('iban');if(!$('mail').hidden&&!izin($('mesajsayfa').hidden?'iban':'mail'))tab('menu');
   if(cevrimici()){kuyrukBosalt();durumBildir(true)}
   if(cevrimici())ayarEsitle().catch(e=>bdurum('Ayarlar alınamadı: '+bhata(e)));
 }
 function cikis(mesaj){
+  $('mllist').textContent=$('mlmsg').textContent=$('mladres').value=$('ibanlist').textContent='';ibanlar=[];$('gomail').hidden=true;
   sip=[];sipFoto=sipFotoId=null;$('sipkart').textContent=$('siplist').textContent='';
   oturumYaz(null);aktif=null;hide('sydlg');if(!$('kul').hidden)kulshow(false);tab('menu');
   $('summary').hidden=$('report').hidden=$('gokul').hidden=$('bulut').hidden=true;
