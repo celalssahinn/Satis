@@ -172,7 +172,7 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 .sipa{display:inline-block;margin:0 4px 4px 0;font-size:14px;padding:8px;text-align:left}
 #siptara{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px;margin:8px 0;border:2px solid var(--accent);border-radius:10px;font-size:20px}#siptara[hidden]{display:none}
 .donen{width:48px;height:48px;border:6px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:don 1s linear infinite}@keyframes don{to{transform:rotate(360deg)}}
-#fmenu .big,#fgelen .big{display:block;width:100%;min-height:72px;margin-bottom:12px;text-align:center}#fliste label{display:block}#sipmenu .big{display:block;min-height:80px;margin-bottom:12px}#sdlist button,#siparis button.wide,#siplist button{display:block;width:100%;margin-bottom:6px}
+#fmenu .big,#fgelen .big{display:block;width:100%;min-height:72px;margin-bottom:12px;text-align:center}#fliste label{display:block}#fgelen label.big{box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer}#fkayar input{margin-top:6px}#sipmenu .big{display:block;min-height:80px;margin-bottom:12px}#sdlist button,#siparis button.wide,#siplist button{display:block;width:100%;margin-bottom:6px}
 </style>
 <h1>Satış</h1>
 <div id="brand" hidden></div>
@@ -180,6 +180,7 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 <nav class="pay" hidden><button type="button" id="gomenu" aria-label="Ana menü">☰</button><button id="tabpos" aria-pressed="true">Satış</button><button id="tabfiyat" aria-pressed="false">Fiyat gör</button><button id="tabhist" aria-pressed="false">Satışlar</button></nav>
 <section id="fmenu" hidden><button type="button" id="fm_geri">‹ Ana menü</button><h2>📄 Fatura</h2><button type="button" id="gogelen" class="big">📥 Gelen Ürün</button></section>
 <section id="fgelen" hidden><button type="button" id="fg_geri">‹ Fatura</button><h2>📥 Gelen Ürün</h2>
+<div id="fkayar" hidden><label for="fkey">Gemini API anahtarı</label><input id="fkey" type="password" autocomplete="off"><button type="button" id="fkaydet">Anahtarı kaydet</button><p id="fkmsg" role="status"></p></div>
 <label class="big wide">🧾 Ürün Faturası yükle<input id="fdosya" type="file" accept="application/pdf,image/*" multiple hidden></label>
 <button type="button" id="gofayar" class="big">💰 Fiyatları ayarla</button><p id="ftmsg" role="status"></p>
 <div id="ftstrip" hidden style="height:170px;overflow:hidden"><video id="ftvideo" playsinline muted style="width:100%;height:100%;object-fit:cover"></video></div>
@@ -819,7 +820,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='8.1', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='8.2', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -1884,7 +1885,15 @@ const fde=t=>$('ftmsg').textContent=t;
 function ftKapat(){if(ftoku)ftoku.kapat();const s=$('ftstrip');if(s)s.hidden=true}
 function fsayfa(id,ad){tab('menu');$('menu').hidden=true;$(id).hidden=false;document.title=ad;scrollTo(0,0)}
 $('gofatura').onclick=()=>{if(!izin('fatura'))return yetkiyok();fsayfa('fmenu','Fatura')};
-$('gogelen').onclick=()=>{if(!izin('b_gelen'))return yetkiyok();fsayfa('fgelen','Gelen Ürün');fciz()};
+$('gogelen').onclick=()=>{if(!izin('b_gelen'))return yetkiyok();fsayfa('fgelen','Gelen Ürün');fciz();fkeyAc()};
+async function fkeyAc(){
+  $('fkayar').hidden=!aktif?.y;$('fkey').value='';$('fkmsg').textContent='';if(!aktif?.y)return;
+  try{if(await vt('/faturaayar/gemini',(await jeton(aktif.rt)).idToken))$('fkmsg').textContent='Anahtar kayıtlı. Değiştirmek için yenisini yaz.'}catch(e){$('fkmsg').textContent='Anahtar okunamadı: '+bhata(e)}
+}
+$('fkaydet').onclick=async()=>{
+  const v=$('fkey').value.trim();if(!v){$('fkmsg').textContent='Anahtarı yaz.';return}
+  try{await vt('/faturaayar/gemini',(await jeton(aktif.rt)).idToken,'PUT',v);$('fkey').value='';$('fkmsg').textContent='Kaydedildi.'}catch(e){$('fkmsg').textContent='Kaydedilemedi: '+bhata(e)}
+};
 $('fm_geri').onclick=()=>tab('menu');$('fg_geri').onclick=$('gofatura').onclick;$('ff_geri').onclick=$('gogelen').onclick;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)ftKapat()});
 const ftemiz=k=>{k=String(k||'').replace(/\D/g,'');return k.length===14&&k[0]==='0'?k.slice(1):k};
