@@ -780,7 +780,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='6.2', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='6.3', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -1446,7 +1446,7 @@ window.geri=()=>{
   if($('hits').childElementCount){$('hits').textContent='';$('code').value='';return}
   tab('menu');
 };
-// ---- Sipariş Al (defterden aktarma). Satış kayıtlarından tamamen ayrıdır: /siparisler ve /siparisfoto ----
+// ---- Sipariş Al (defterden aktarma). Satış kayıtlarından tamamen ayrıdır: /siparisler. Defter fotoğrafı veritabanına kaydedilmez. ----
 let sip=[],sipFoto=null,sipFotoId=null,sipKayitli={},sipMesgul=false,sipSunucu=get('sipsunucu','');
 const sipde=t=>$('sipmsg').textContent=t;
 const sipId=()=>Date.now().toString(36)+hex(crypto.getRandomValues(new Uint8Array(4)));
@@ -1479,6 +1479,18 @@ function duzelt(metin,d){
       // Aynı satırdaki diğer kelimeyle (örn. "peynirli") birlikte geçen ürün önceliklidir.
       const bag=kelimeler.some(y=>y!==q&&x.es.has(y))?1:0,puan=bag*100-m*10+(k[0]===q[0]?5:0)+Math.min(x.n,40)/10;
       if(!en||puan>en.puan)en={puan,yazim:x.yazim};
+    }
+    if(!en&&q.length>=6){
+      const diger=kelimeler.filter(y=>y!==q&&y.length>=4).map(y=>y.slice(0,5)),uyan=[];
+      for(const [k,x] of d){
+        if(k.slice(0,3)!==q.slice(0,3)||Math.abs(k.length-q.length)>4)continue;
+        const m=mesafe(q,k);if(m>Math.ceil(q.length*.4))continue;
+        const bag=[...x.es].some(e=>diger.includes(e.slice(0,5)));
+        uyan.push({yazim:x.yazim,puan:(bag?100:0)-m,bag});
+      }
+      uyan.sort((a,b)=>b.puan-a.puan);
+      // Satırda destekleyen kelime yoksa yalnızca tek aday varsa değiştirilir.
+      if(uyan[0]&&(uyan[0].bag?!uyan[1]||uyan[0].puan>uyan[1].puan:uyan.length===1&&q.length>=8))en=uyan[0];
     }
     if(!en)return w;
     // Stok adları büyük harfli: I harfi, okunan yazıda "ı" yoksa "i" sayılır.
@@ -1525,11 +1537,8 @@ async function sipKaydet(si){
   sipMesgul=true;sipde('Kaydediliyor…');
   try{
     const t=await sipToken();
-    // Fotoğraf bir kez yüklenir, aynı sayfadaki bütün siparişler onu gösterir.
-    if(sipFoto&&!sipFotoId){const id=sipId();await vt('/siparisfoto/'+id,t,'PUT',sipFoto);sipFotoId=id;await taslakYaz()}
     s.id=s.id||sipId();
     const kayit={z:Date.now(),kim:aktif.mail,musteri:s.musteri.trim()||'Müşteri',kalemler:s.kalemler.filter(x=>x.ad).map(x=>({a:x.ad,m:x.m}))};
-    if(sipFotoId)kayit.foto=sipFotoId;
     await vt('/siparisler/'+s.id,t,'PUT',kayit);
     sip.splice(sip.indexOf(s),1);sipBitti();sipde('Sipariş kaydedildi: '+kayit.musteri+'. Sipariş › Siparişler bölümünde.');
   }catch(e){sipde('Kaydedilemedi: '+bhata(e))}finally{sipMesgul=false}
@@ -1602,9 +1611,8 @@ $('sdadres').onclick=()=>{sdTur='adres';sdCiz()};
 $('slaktif').onclick=()=>{sipBitmis=false;sipListe()};
 $('slbitti').onclick=()=>{sipBitmis=true;sipListe()};
 function sipDetay(id){
-  const s=sipKayitli[id],yer=el('div');
+  const s=sipKayitli[id];
   const parca=[el('h2',s.musteri),...(s.kalemler||[]).map(x=>el('p',(x.m?qtxt(x.m)+' × ':'')+x.a))];
-  if(s.foto)parca.push(btn('🖼 Defter fotoğrafını göster',async()=>{yer.textContent='Yükleniyor…';try{const v=await vt('/siparisfoto/'+s.foto,await sipToken());yer.textContent='';if(!v){yer.textContent='Fotoğraf bulunamadı.';return}const i=el('img');i.src=v;i.alt='Defter fotoğrafı';i.style.width='100%';yer.append(i)}catch(e){yer.textContent='Alınamadı: '+bhata(e)}}),yer);
   parca.push(btn('Siparişi sil',()=>sure('"'+s.musteri+'" siparişi kalıcı olarak silinsin mi?',async()=>{try{await vt('/siparisler/'+id,await sipToken(),'DELETE');sipListe()}catch(e){$('slmsg').textContent='Silinemedi: '+bhata(e)}})),btn('Kapat',()=>hide('sydlg'),'wide main'));
   dlg(...parca);
 }
