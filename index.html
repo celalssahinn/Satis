@@ -803,7 +803,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='7.3', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='7.4', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -923,7 +923,7 @@ $('new').onsubmit=e=>{
   e.preventDefault();
   const code=$('new').dataset.code, name=$('newname').value.trim(), price=num($('newprice').value);
   if(!name||!(price>=0)){say('Ad ve geçerli bir fiyat yaz.');return}
-  const istek=!aktif?.y;
+  const istek=!urunYazar();
   added.set(code,[name,price]);stamp(code);bsessiz=istek;put('added',[...added]);bsessiz=false;products.set(code,[name,price]);save();count();add($('new').dataset.full||code);
   if(istek)urunIstekEkle(code,name,price);
 };
@@ -1282,6 +1282,10 @@ const yetkiAcik=(yetki,a)=>a.startsWith('a_')?yetki?.set===true&&acikMi(yetki,a)
 const AYARIZNI={favs:'a_hizli',cols:'a_hizli',adresler:'a_adr',kategoriler:'a_kat',firm:'a_firma',receipt:'a_fis',pcadres:'a_fis',label:'a_etiket',origins:'a_etiket',terazi:'a_terazi',mode:'a_tema',color:'a_tema'};
 var aktif;
 function izin(anahtar){return!!aktif&&(aktif.y||(aktif.rol==='cevrimdisi'?anahtar==='pos'||anahtar==='fiyat':yetkiAcik(aktif.yetki,anahtar)))}
+// Ürün eklemeleri doğrudan online veritabanına yazılır mı?
+const urunYazar=()=>!!aktif&&(aktif.y||izin('a_db'));
+// Online'a değişiklik gönderebilenler (fiyat değiştirme yetkisi olanlar dahil).
+const urunGonderir=()=>urunYazar()||izin('fiyatd');
 const yetkiyok=()=>say('Bu işlem için yetkin yok.');
 function tab(name){
   if(name!=='menu'&&!izin(name))return;
@@ -1652,6 +1656,14 @@ function elleKart(s,si){
 // ---- Mail: yöneticinin Gmail'i, kendi Apps Script adresi üzerinden okunur. Mailler kaydedilmez. ----
 const mlde=t=>$('mlmsg').textContent=t;
 const mladresiMi=a=>a.startsWith('https://script.google.com/');
+// Yalnızca Yapı Kredi'den gelenler. Adres varsa alan adına bakılır (gönderen adı taklit edilebilir).
+const MAIL_ADET=5;
+function yapiKredi(kimden){
+  const k=String(kimden||''),adres=k.match(/[^\s<>"]+@[^\s<>"]+(?=>?\s*$)/);
+  if(adres)return/[@.]yapikredi\.com(\.tr)?$/i.test(adres[0]);
+  return/yap[ıiİI]\s*kred[iİ]/i.test(k);
+}
+const sonMailler=l=>l.filter(m=>yapiKredi(m.kimden)).sort((a,b)=>new Date(b.tarih)-new Date(a.tarih)).slice(0,MAIL_ADET);
 async function mailCek(){
   if(!izin('mail'))return;
   $('mlayar').hidden=!aktif.y;
@@ -1664,10 +1676,11 @@ async function mailCek(){
     $('mladres').value=adres;
     if(!mladresiMi(adres)){mlde(aktif.y?'Gmail henüz bağlı değil. Aşağıya bağlantı adresini kaydet.':'Gmail henüz bağlanmamış. Yöneticiye söyle.');$('mlayar').open=!!aktif.y;return}
     // Apps Script için düz metin gövde: ek başlık gönderilmez.
-    const r=await fetch(adres,{method:'POST',body:JSON.stringify({token:t}),signal:iptal.signal}),j=await r.json();
+    const r=await fetch(adres,{method:'POST',body:JSON.stringify({token:t,gonderen:'yapikredi.com.tr',adet:MAIL_ADET}),signal:iptal.signal}),j=await r.json();
     if(j.error)throw new Error(j.error);
-    mlde((j.hesap||'')+(j.mails.length?' · '+j.mails.length+' mail':' · Mail yok.'));
-    for(const m of j.mails){
+    const mailler=sonMailler(j.mails||[]);
+    mlde((j.hesap||'')+(mailler.length?' · Yapı Kredi: '+mailler.length+' mail':' · Yapı Kredi maili yok.'));
+    for(const m of mailler){
       const d=el('details',undefined,'sipk'),b=el('summary');
       b.append(el('b',(m.okunmadi?'● ':'')+(m.konu||'(konu yok)')),el('div',m.kimden),el('small',zaman(m.tarih)));
       const g=el('p',m.metin);g.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';
@@ -2155,7 +2168,15 @@ function urunIstekEkle(k,a,f){
 }
 let urunIstekSurer=false,urunIstekler=[];
 async function urunIstekGonder(){
-  if(urunIstekSurer||!cevrimici()||aktif.y)return;
+  if(urunIstekSurer||!cevrimici())return;
+  if(urunYazar()){
+    const l=get('urunistekkuyruk',[]),benim=l.filter(x=>x.kim===aktif.mail);
+    if(benim.length){
+      put('bkuyruk',[...new Set([...get('bkuyruk',[]),...benim.map(x=>x.k)])]);
+      put('urunistekkuyruk',l.filter(x=>x.kim!==aktif.mail));bulutZamanla();
+    }
+    return;
+  }
   urunIstekSurer=true;
   try{
     for(let x;(x=get('urunistekkuyruk',[])[0]);){
@@ -2513,12 +2534,12 @@ function duzenUygula(son,yerel){
 function bulutIzle(ad,liste){
   if(!bizlenen)return;
   const yeni=new Map(liste.map(([k,v])=>[k,JSON.stringify(v)])),eski=bizlenen[ad];bizlenen[ad]=yeni;
-  if(bsessiz||!cevrimici()||!izin('fiyatd'))return;
+  if(bsessiz||!cevrimici()||!urunGonderir())return;
   const degisen=[...new Set([...yeni.keys(),...eski.keys()])].filter(k=>yeni.get(k)!==eski.get(k));
   if(degisen.length){put('bkuyruk',[...new Set([...get('bkuyruk',[]),...degisen])]);bulutZamanla()}
 }
 function bulutZamanla(){clearTimeout(bzaman);bzaman=setTimeout(async()=>{
-  const urunVar=()=>izin('fiyatd')&&!!(aktif.y&&get('btam',false)||get('bkuyruk',[]).length),ayarVar=()=>!!aktif.y&&ayarKirli();
+  const urunVar=()=>urunGonderir()&&!!(aktif.y&&get('btam',false)||get('bkuyruk',[]).length),ayarVar=()=>!!aktif.y&&ayarKirli();
   if(!cevrimici()||!(urunVar()||ayarVar()))return;
   if(bmesgul){bulutZamanla();return}
   bmesgul=true;
@@ -2547,6 +2568,8 @@ async function bulutCek(){
   const tam=surum!==get('bsurum',0),ana=tam?JSON.parse(await bistek('/ana')):[];
   const degisen=Object.values(await bistek('/degisen')||{}).map(x=>[x.k,x.a,x.f]);
   const liste=tam?new Map():new Map(products),gelen=new Map([...ana,...degisen].map(([k,a,f])=>[k,[a,f]]));
+  // Henüz gönderilememiş değişiklikler online'daki eski değerle ezilmez.
+  for(const k of get('bkuyruk',[]))if(products.has(k)){gelen.delete(k);liste.set(k,products.get(k))}
   for(const [k,v] of gelen)liste.set(k,v);
   // Online'da olmayan, telefonda elle eklenmiş ürünler korunur.
   for(const [k,v] of added)if(!liste.has(k))liste.set(k,v);
@@ -2561,7 +2584,10 @@ $('bguncelle').onclick=async()=>{
   if(bmesgul)return;
   if(!cevrimici()){bdurum('Güncellemek için internet varken yeniden giriş yap.');dogrula();return}
   bmesgul=true;bdurum('Güncelleniyor…');
-  try{if(izin('fiyatd'))await bulutGonder();const sonuc=await bulutCek();await ayarEsitle();bdurum(sonuc+' Ayarlar eşitlendi.'+await siparisDetayCek())}catch(e){bdurum('Güncellenemedi: '+bhata(e))}finally{bmesgul=false}
+  try{
+    let uyari='';
+    if(urunGonderir()){await urunIstekGonder();try{await bulutGonder()}catch(e){uyari=' Telefondaki değişiklikler gönderilemedi: '+bhata(e)}}
+    const sonuc=await bulutCek();await ayarEsitle();bdurum(sonuc+' Ayarlar eşitlendi.'+await siparisDetayCek()+uyari)}catch(e){bdurum('Güncellenemedi: '+bhata(e))}finally{bmesgul=false}
 };
 $('byukle').onclick=()=>{
   if(!products.size){bdurum('Telefonda ürün yok.');return}
