@@ -182,8 +182,9 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 <section id="fhizli" hidden><button type="button" id="hf_geri">‹ Fatura</button><h2>🏷️ Ürün Fiyat Ayarla</h2>
 <div id="hfstrip" hidden style="height:170px;overflow:hidden"><video id="hfvideo" playsinline muted style="width:100%;height:100%;object-fit:cover"></video></div>
 <input id="hfkod" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="Barkod okut ya da yaz">
-<div id="hfalan" hidden><p><b id="hfad"></b></p><input id="hffiyat" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="Yeni fiyat, sonra Enter"><button type="button" id="hfiptal">Vazgeç</button></div>
-<p id="hfmsg" role="status"></p></section>
+<div id="hfalan" hidden><p><b id="hfad"></b></p><input id="hffiyat" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="Fiyat, sonra Enter"><button type="button" id="hfiptal">Vazgeç</button></div>
+<p id="hfmsg" role="status"></p><div id="hfliste"></div>
+<button type="button" id="hfcevir" class="big">Barkoda çevir</button><button type="button" id="hfpdf" class="big" hidden>📄 PDF indir</button><button type="button" id="hfsil" class="wide">Listeyi temizle</button></section>
 <section id="fgelen" hidden><button type="button" id="fg_geri">‹ Fatura</button><h2>📥 Gelen Ürün</h2>
 <div id="fkayar" hidden><label for="fkey">Gemini API anahtarı</label><input id="fkey" type="password" autocomplete="off"><button type="button" id="fkaydet">Anahtarı kaydet</button><p id="fkmsg" role="status"></p></div>
 <label class="big wide">🧾 Ürün Faturası yükle<input id="fdosya" type="file" accept="application/pdf,image/*" multiple hidden></label>
@@ -825,7 +826,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='8.3', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='8.4', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -1900,8 +1901,8 @@ $('fkaydet').onclick=async()=>{
   const v=$('fkey').value.trim();if(!v){$('fkmsg').textContent='Anahtarı yaz.';return}
   try{await vt('/faturaayar/gemini',(await jeton(aktif.rt)).idToken,'PUT',v);$('fkey').value='';$('fkmsg').textContent='Kaydedildi.'}catch(e){$('fkmsg').textContent='Kaydedilemedi: '+bhata(e)}
 };
-// ---- Fatura: barkod okut, fiyat yaz, Enter ----
-let hfoku=null,hfk='',hfson='',hfz=0;
+// ---- Fatura: barkod okut, fiyat yaz, listele (ürün fiyatını DEĞİŞTİRMEZ) ----
+let hfoku=null,hfk='',hfson='',hfz=0,hfgor=false,hfl=get('hfliste',[]);
 function hfKapat(){if(hfoku)hfoku.kapat();const s=$('hfstrip');if(s)s.hidden=true}
 async function hfBekle(){
   hfk='';$('hfalan').hidden=true;$('hfkod').hidden=false;$('hfkod').value='';$('hfkod').focus();
@@ -1910,20 +1911,83 @@ async function hfBekle(){
 }
 function hfKod(k){
   if(hfk||$('fhizli').hidden)return;
-  k=String(k).trim();if(!products.has(k))k=ftemiz(k);
-  if(!products.has(k)){$('hfmsg').textContent='Ürün bulunamadı: '+k;$('hfkod').value='';return}
+  k=String(k).replace(/\D/g,'');if(!k)return;
   hfk=k;hfKapat();$('hfkod').hidden=true;$('hfalan').hidden=false;$('hfmsg').textContent='';
-  $('hfad').textContent=products.get(k)[0]+' · şu an '+tl(priceOf(k));$('hffiyat').value='';$('hffiyat').focus();
+  $('hfad').textContent=k+(products.has(k)?' · '+products.get(k)[0]:'');$('hffiyat').value='';$('hffiyat').focus();
 }
-$('hfkod').onkeydown=e=>{if(e.key==='Enter'&&$('hfkod').value.trim()){e.preventDefault();hfKod($('hfkod').value)}};
+const eanKontrol=d=>(10-[...d].reverse().reduce((t,c,i)=>t+c*(i%2?1:3),0)%10)%10;
+const eanGecerli=k=>eanKontrol(k.slice(0,-1))===+k.slice(-1);
+// 13 hane olduğu gibi, 12 hane (UPC) başına 0. Diğerleri okutulunca farklı çıkacağı için çevrilmez.
+const ean13=k=>{const d=k.length===12?'0'+k:k;return d.length===13&&eanGecerli(d)?d:null};
+function eanCubuk(d){
+  const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'],
+    R=L.map(x=>x.replace(/./g,b=>b==='0'?'1':'0')),G=R.map(x=>[...x].reverse().join('')),
+    P=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'][+d[0]];
+  let s='101';for(let i=1;i<7;i++)s+=(P[i-1]==='L'?L:G)[+d[i]];
+  s+='01010';for(let i=7;i<13;i++)s+=R[+d[i]];
+  return s+'101';
+}
+function eanSvg(d){
+  const s=eanCubuk(d);let r='';for(let i=0;i<s.length;i++)if(s[i]==='1')r+='<rect x="'+(i+11)+'" width="1" height="50"/>';
+  return '<svg viewBox="0 0 117 62" style="width:100%;max-width:280px;background:#fff" fill="#000">'+r+'<text x="58" y="60" font-size="10" text-anchor="middle" font-family="monospace">'+d+'</text></svg>';
+}
+function hfCiz(){
+  const b=$('hfliste');b.textContent='';
+  hfl.forEach((x,i)=>{
+    const k=el('div',undefined,'sipk'),d=ean13(x.k);
+    if(hfgor){
+      if(x.a)k.append(el('p',x.a));
+      if(d){const c=el('div');c.innerHTML=eanSvg(d);k.append(c)}else k.append(el('p',x.k+' · EAN13’e çevrilemedi'));
+      k.append(el('b',tl(x.f)));
+    }else k.append(el('p',x.k+'  —  '+tl(x.f)+(x.a?' · '+x.a:'')));
+    k.append(btn('Sil',()=>{hfl.splice(i,1);put('hfliste',hfl);hfCiz()}));b.append(k);
+  });
+  $('hfcevir').hidden=!hfl.length||hfgor;$('hfpdf').hidden=!hfl.length||!hfgor;$('hfsil').hidden=!hfl.length;
+}
+// PDF yalnızca ASCII karakterlerle yazılır; uygulamadaki metin kaydetme yolundan bozulmadan geçer.
+function hfPdfMetni(){
+  const tr={ç:'c',Ç:'C',ğ:'g',Ğ:'G',ı:'i',İ:'I',ö:'o',Ö:'O',ş:'s',Ş:'S',ü:'u',Ü:'U'};
+  const asc=t=>String(t).replace(/[çÇğĞıİöÖşŞüÜ]/g,c=>tr[c]).replace(/[^\x20-\x7e]/g,'').replace(/[\\()]/g,'\\$&');
+  const yazi=(x,y,n,t)=>'BT /F1 '+n+' Tf '+x.toFixed(1)+' '+y.toFixed(1)+' Td ('+asc(t)+') Tj ET\n';
+  const sayfalar=[];
+  for(let s=0;s<hfl.length;s+=21){
+    let c='';
+    hfl.slice(s,s+21).forEach((x,i)=>{
+      const sx=30+(i%3)*180,sy=812-Math.floor(i/3)*112,d=ean13(x.k);
+      c+=yazi(sx,sy-10,9,(x.a||'').slice(0,32));
+      if(d){const b=eanCubuk(d);for(let j=0;j<b.length;j++)if(b[j]==='1')c+=(sx+15+j*1.2).toFixed(1)+' '+(sy-68)+' 1.2 52 re f\n';c+=yazi(sx+36,sy-79,11,d)}
+      else c+=yazi(sx,sy-45,10,x.k+' (EAN13 degil)');
+      c+=yazi(sx+36,sy-95,14,x.f.toFixed(2).replace('.',',')+' TL');
+    });
+    sayfalar.push(c);
+  }
+  const n=[ '<</Type/Catalog/Pages 2 0 R>>','', '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'],kids=[];
+  for(const c of sayfalar){
+    const p=n.length+1;kids.push(p+' 0 R');
+    n.push('<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R>>>>/Contents '+(p+1)+' 0 R>>','<</Length '+c.length+'>>\nstream\n'+c+'endstream');
+  }
+  n[1]='<</Type/Pages/Kids['+kids.join(' ')+']/Count '+kids.length+'>>';
+  let out='%PDF-1.4\n';const ofs=[];
+  n.forEach((o,i)=>{ofs.push(out.length);out+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});
+  const x=out.length;
+  return out+'xref\n0 '+(n.length+1)+'\n0000000000 65535 f \n'+ofs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<</Size '+(n.length+1)+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF\n';
+}
+$('hfkod').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();hfKod($('hfkod').value)}};
 $('hffiyat').onkeydown=e=>{
   if(e.key!=='Enter')return;e.preventDefault();
   const v=num($('hffiyat').value);if(!hfk||!(v>0)){$('hfmsg').textContent='Geçerli bir fiyat yaz.';return}
-  prices.set(hfk,round(v));put('prices',[...prices]);stamp(hfk);quick();
-  $('hfmsg').textContent='✅ '+products.get(hfk)[0]+': '+tl(v);hfson=hfk;hfz=Date.now();hfBekle();
+  hfl.push({k:hfk,a:products.get(hfk)?.[0]||'',f:round(v)});put('hfliste',hfl);hfgor=false;hfCiz();
+  $('hfmsg').textContent='Listeye eklendi.';hfson=hfk;hfz=Date.now();hfBekle();
 };
 $('hfiptal').onclick=()=>{hfson=hfk;hfz=Date.now();$('hfmsg').textContent='';hfBekle()};
-$('gohfiyat').onclick=()=>{if(!izin('b_hfiyat')||!(aktif.y||izin('fiyatd')))return yetkiyok();fsayfa('fhizli','Ürün Fiyat Ayarla');$('hfmsg').textContent='';hfBekle()};
+$('hfcevir').onclick=()=>{hfgor=true;hfk='';hfKapat();$('hfalan').hidden=true;$('hfkod').hidden=false;$('hfkod').blur();hfCiz()};
+$('hfpdf').onclick=()=>{
+  const ad='barkod-listesi.pdf',m=hfPdfMetni();
+  if(window.Android){window.Android.kaydet(ad,m);return}
+  const a=el('a');a.href=URL.createObjectURL(new Blob([m],{type:'application/pdf'}));a.download=ad;document.body.append(a);a.click();a.remove();
+};
+$('hfsil').onclick=()=>confirmDelete('Liste temizlensin mi?',()=>{hfl=[];put('hfliste',hfl);hfgor=false;hfCiz();hfBekle()});
+$('gohfiyat').onclick=()=>{if(!izin('b_hfiyat'))return yetkiyok();fsayfa('fhizli','Ürün Fiyat Ayarla');$('hfmsg').textContent='';hfgor=false;hfCiz();hfBekle()};
 $('hf_geri').onclick=$('gofatura').onclick;
 $('fm_geri').onclick=()=>tab('menu');$('fg_geri').onclick=$('gofatura').onclick;$('ff_geri').onclick=$('gogelen').onclick;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)ftKapat()});
