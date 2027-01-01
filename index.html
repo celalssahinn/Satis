@@ -803,7 +803,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='7.4', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='7.5', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -2346,15 +2346,32 @@ function kuyrukBosalt(rt=aktif?.rt,mail=aktif?.mail){
     for(const x of l)try{await vt(x.yol,t,x.yontem,x.govde);put('kuyruk',get('kuyruk',[]).filter(y=>y.no!==x.no))}catch(e){}
   }).catch(()=>{});
 }
-function logGiris(mail){
-  const id=yeniId();put('logid',{id,mail});
-  kuyrukEkle({yol:'/loglar/'+id,yontem:'PATCH',govde:{mail,giris:Date.now()},mail});
+// Log: uygulama internetteyken ve ekrandayken giriş, son görülme ve çıkış saati yazılır.
+// 150 saniyeden kısa ayrılıklar (paylaşım ekranı, başka uygulamaya bakma) aynı kayıtta kalır.
+const LOG_ARA=150000;
+function logYaz(l,veri){
+  const yol='/loglar/'+l.id,k=get('kuyruk',[]),eski=k.find(x=>x.yol===yol);
+  // İnternet yavaşsa kayıtlar birikmez; bekleyen kayıt güncellenir.
+  put('kuyruk',[...k.filter(x=>x!==eski),{yol,yontem:'PATCH',mail:l.mail,no:yeniId(),govde:{...eski?.govde,mail:l.mail,...veri}}]);
 }
-function logCikis(){
-  const l=get('logid',null);if(!l||!aktif||l.mail!==aktif.mail)return;
-  kuyrukEkle({yol:'/loglar/'+l.id,yontem:'PATCH',govde:{mail:l.mail,cikis:Date.now()},mail:l.mail});
-  put('logid',null);kuyrukBosalt(aktif.rt,l.mail);
+function logNabiz(){
+  if(!cevrimici()||document.hidden||navigator.onLine===false)return;
+  const simdi=Date.now();let l=get('logid',null);
+  if(!l||!l.son||l.mail!==aktif.mail||simdi-l.son>LOG_ARA){
+    if(l&&l.son&&!l.kapali)logYaz(l,{son:l.son,cikis:l.son});
+    l={id:yeniId(),mail:aktif.mail,giris:simdi};
+  }
+  l.son=simdi;l.kapali=false;put('logid',l);
+  logYaz(l,{giris:l.giris,son:simdi,cikis:null});kuyrukBosalt();
 }
+function logKapat(){
+  const l=get('logid',null);if(!l||!l.son||l.kapali||!aktif||l.mail!==aktif.mail)return;
+  const simdi=Date.now();if(simdi-l.son<=LOG_ARA&&navigator.onLine!==false)l.son=simdi;
+  l.kapali=true;put('logid',l);
+  logYaz(l,{son:l.son,cikis:l.son});kuyrukBosalt(aktif.rt,l.mail);
+}
+function logCikis(){logKapat();put('logid',null)}
+const sureYaz=ms=>{const dk=Math.floor(ms/60000);return dk<1?'1 dk’dan az':(dk>=60?Math.floor(dk/60)+' sa ':'')+dk%60+' dk'};
 // Satış ekranındaki Sipariş düğmesiyle biten satış veritabanına da yazılır.
 function siparisGonder(x){
   kuyrukEkle({yol:'/satissiparis/'+x.gid,yontem:'PUT',govde:{z:x.time,adres:x.address,odeme:x.pay,toplam:x.total,kim:x.kim||aktif?.mail||'',kalemler:x.items.map(i=>({a:i.name,m:i.qty}))}});
@@ -2377,10 +2394,14 @@ async function logAc(){
   const liste=el('div'),kapat=btn('Kapat',()=>hide('sydlg'),'wide main');
   liste.textContent='Yükleniyor…';dlg(el('b','Kullanıcı log','kbaslik'),liste,kapat);
   try{
-    await kuyrukBosalt();
+    logNabiz();await kuyrukBosalt();
     const l=Object.values(await vt('/loglar',(await jeton(aktif.rt)).idToken)||{}).sort((a,b)=>(b.giris||b.cikis)-(a.giris||a.cikis)).slice(0,200);
     liste.textContent=l.length?'':'Henüz kayıt yok.';
-    for(const x of l){const d=el('div',undefined,'sips');d.append(el('b',x.mail),el('div','Giriş: '+zaman(x.giris)),el('div','Çıkış: '+zaman(x.cikis)));liste.append(d)}
+    for(const x of l){
+      const acik=!x.cikis&&x.son&&Date.now()-x.son<LOG_ARA,cikis=x.cikis||(acik?0:x.son),bitis=cikis||x.son;
+      const d=el('div',undefined,'sips');
+      d.append(el('b',(acik?'🟢 ':'')+x.mail),el('div','Giriş: '+zaman(x.giris)),el('div','Çevrimiçi süresi: '+(x.giris&&bitis?sureYaz(bitis-x.giris):'—')),el('div','Çıkış: '+(acik?'şu an çevrimiçi':zaman(cikis))));
+      liste.append(d)}
   }catch(e){liste.textContent=e.message==='IZIN'?'İzin yok. Firebase kurallarını güncelle.':'Log alınamadı: '+bhata(e)}
 }
 // O an uygulamada olanlar: açık ve ekranda olan uygulama dakikada bir /durum altına haber verir.
@@ -2392,8 +2413,9 @@ async function durumBildir(acik,rt=aktif?.rt){
     await vt('/durum/'+djeton.t.uid,djeton.t.idToken,'PUT',{acik,son:{'.sv':'timestamp'}});
   }catch(e){}
 }
-setInterval(()=>{if(!document.hidden)durumBildir(true)},60000);
-document.addEventListener('visibilitychange',()=>durumBildir(!document.hidden));
+setInterval(()=>{if(!document.hidden){durumBildir(true);logNabiz()}},60000);
+addEventListener('pagehide',logKapat);
+document.addEventListener('visibilitychange',()=>{durumBildir(!document.hidden);if(document.hidden)logKapat();else logNabiz()});
 function oturumYaz(o,kalici){try{localStorage.removeItem('oturum2');sessionStorage.removeItem('oturum2');if(o)(kalici?localStorage:sessionStorage).setItem('oturum2',JSON.stringify(o))}catch(e){}}
 function yetki(a){
   aktif=a;
@@ -2415,7 +2437,7 @@ function yetki(a){
   bulutZamanla();
   $('logac').hidden=!a.y;
   $('gomail').hidden=!izin('mail')&&!izin('iban');if(!$('mail').hidden&&!izin($('mesajsayfa').hidden?'iban':'mail'))tab('menu');
-  if(cevrimici()){kuyrukBosalt();durumBildir(true)}
+  if(cevrimici()){kuyrukBosalt();durumBildir(true);logNabiz()}
   if(cevrimici())ayarEsitle().catch(e=>bdurum('Ayarlar alınamadı: '+bhata(e)));
 }
 function cikis(mesaj){
@@ -2612,7 +2634,7 @@ $('gform').onsubmit=async e=>{
   if(!mailmi(v)){de('Geçerli bir e-posta adresi yaz.');return}
   if(!sf){de('Şifreni yaz.');return}
   gbekle=true;de('Giriş yapılıyor…');
-  const bitir=a=>{put('sonmail',v);logGiris(v);$('gsifre').value='';de('');ggizle();document.activeElement.blur();tab('menu');yetki(a)};
+  const bitir=a=>{put('sonmail',v);$('gsifre').value='';de('');ggizle();document.activeElement.blur();tab('menu');yetki(a)};
   try{
     const g=await firebase('signInWithPassword',{email:v,password:sf,returnSecureToken:true});
     const a=await rolAl(g.idToken,g.localId,v);
