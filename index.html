@@ -416,6 +416,7 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 </div>
 </div>
 </div>
+<div id="logpage" hidden></div>
 <div id="fpage" hidden>
 <button type="button" id="fback">‹ Ayarlar</button>
 <h2>Hızlı satış</h2>
@@ -803,7 +804,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='7.7', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='7.8', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -1270,7 +1271,7 @@ new ResizeObserver(()=>reveal()).observe($('list-area'));
 // Yetkiler. Yönetici her şeyi yapabilir; [anahtar, ad, yeni kullanıcıda açık mı]
 const YETKILER=[['pos','Satış ekranı',true],['fiyat','Fiyat gör',true],['hist','Satışlar listesi',true],['toplam','Satış toplamları ve indirme',false],['stok','Stok (sayım ve rapor)',true],['siparis','Sipariş',false],['set','Ayarlar',true],['guncelle','Veritabanını güncelle',true],['mail','Mail: Mesajlar (Gmail\'i okuma)',false],['iban','Mail: IBAN görme',false],['iskonto','İskonto yapma',true],['iade','Ürün iadesi',true],['sil','Satır silme ve satışı temizleme',true],['fiyatd','Fiyat değiştirme (tüm telefonlara işlenir)',false]];
 // Ayarlar içindeki sayfalar: [anahtar, ad, varsayılan, sayfa, düğme]. Kaydı olmayan eski kullanıcıda varsayılan geçerli.
-const AYARYETKI=[['a_kat','Kategoriler',true,'kpage','kopen'],['a_adr','Adresler',true,'adrpage','adropen'],['a_hizli','Hızlı satış',true,'fpage','fopen'],['a_tema','Tema',false,'tpage','topen'],['a_firma','Firma',false,'mpage','mopen'],['a_fis','Fiş düzeni ve yazıcı',false,'rpage','ropen'],['a_urun','Kayıtlı ürünler',true,'upage','uopen'],['a_terazi','Terazi barkodu',false,'zpage','zopen'],['a_etiket','Etiket düzeni',false,'lpage','lopen'],['a_db','Veritabanı',true,'dpage','dopen']];
+const AYARYETKI=[['a_kat','Kategoriler',true,'kpage','kopen'],['a_adr','Adresler',true,'adrpage','adropen'],['a_hizli','Hızlı satış',true,'fpage','fopen'],['a_tema','Tema',false,'tpage','topen'],['a_firma','Firma',false,'mpage','mopen'],['a_fis','Fiş düzeni ve yazıcı',false,'rpage','ropen'],['a_urun','Kayıtlı ürünler',true,'upage','uopen'],['a_terazi','Terazi barkodu',false,'zpage','zopen'],['a_etiket','Etiket düzeni',false,'lpage','lopen'],['a_db','Veritabanı',true,'dpage','dopen'],['a_log','Kullanıcı log',false,'logpage','logac']];
 const acikMi=(yetki,a)=>{const x=AYARYETKI.find(x=>x[0]===a);return(yetki?.[a]??(x?x[2]:false))===true};
 // Menü içindeki düğmeler. Kaydı olmayan eski kullanıcıda açık sayılır; üst yetki kapalıysa hepsi kapalıdır.
 const ALTYETKI={stok:[['b_sayim','Sayım','gosayim'],['b_rapor','Sayım raporu','gorapor'],['b_urun','Ürünler','gourun']],siparis:[['b_sipal','Sipariş Al','gosiparis'],['b_siplist','Siparişler','gosiplist'],['b_sipdetay','Sipariş Detayları','gosipdetay']]};
@@ -1311,7 +1312,7 @@ function setPage(page){
   $('apk').hidden=!!page||(!!window.Android&&!apkEski);
   $('sback').hidden=!!page;
   for(const x of AYARYETKI)if(!izin(x[0]))$(x[4]).hidden=true;
-  $('logac').hidden=!!page||!aktif?.y;
+  $('logac').hidden=!!page||!izin('a_log');
   if(page==='fpage'){$('fmsg').textContent='';favList();favSearch()}
   scrollTo(0,0);
   if(!page||page==='upage')bildirimYukle();else $('sbildirim').hidden=true;
@@ -2402,7 +2403,7 @@ async function siparisDetayCek(){
 }
 const zaman=z=>z?new Date(z).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'—';
 async function logAc(){
-  if(!aktif?.y)return;
+  if(!izin('a_log'))return;
   const liste=el('div'),kapat=btn('Kapat',()=>hide('sydlg'),'wide main');
   liste.textContent='Yükleniyor…';dlg(el('b','Kullanıcı log','kbaslik'),liste,kapat);
   try{
@@ -2447,7 +2448,7 @@ function yetki(a){
   if(!$('set').hidden){const s=AYARYETKI.find(x=>!$(x[3]).hidden);if(!s||!izin(s[0]))setPage()}
   $('bdurum').textContent=a.rol==='cevrimdisi'?'Çevrimdışı: yalnızca Satış ve Fiyat gör açık.':'';
   bulutZamanla();
-  $('logac').hidden=!a.y;
+  $('logac').hidden=!izin('a_log')||AYARYETKI.some(x=>!$(x[3]).hidden);
   $('gomail').hidden=!izin('mail')&&!izin('iban');if(!$('mail').hidden&&!izin($('mesajsayfa').hidden?'iban':'mail'))tab('menu');
   if(cevrimici()){kuyrukBosalt();durumBildir(true);logNabiz()}
   if(cevrimici())ayarEsitle().catch(e=>bdurum('Ayarlar alınamadı: '+bhata(e)));
