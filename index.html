@@ -780,7 +780,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='6.4', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='6.5', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -1499,7 +1499,8 @@ function duzelt(metin,d){
   }).join('');
 }
 function okunanKalem(okunan,m,guven,d){
-  const yeni=duzelt(okunan,d),k=yeniKalem(yeni,m,guven);
+  // "klü lo", "ki lo" gibi bölünmüş okunan "kilo".
+  const yeni=duzelt(okunan.replace(/(^|\s)k(?:i|ı|lü|lu|il)\s?lo(?=\s|$)/gi,'$1kilo'),d),k=yeniKalem(yeni,m,guven);
   if(yeni!==okunan)k.okunan=okunan;
   return k;
 }
@@ -1646,13 +1647,13 @@ async function sipAnaliz(){
     const t=await sipToken();
     sipSunucu=await vt('/siparisayar/sunucu',t)||'';put('sipsunucu',sipSunucu);
     if(!sipSunucu)throw new Error('Yapay zekâ sunucusu henüz ayarlanmamış (yönetici bu ekranın altından girer).');
-    const r=await fetch(sipSunucu,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({image:sipFoto.split(',')[1]}),signal:iptal.signal});
+    const r=await fetch(sipSunucu,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({image:sipFoto.split(',')[1],urunler:[...new Set([...products.values()].map(v=>v[0]))],adresler}),signal:iptal.signal});
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||'Sunucu hatası '+r.status);
     const d=sozluk();
     sip=(j.orders||[]).map((o,i)=>siparisKur(o,i,d)).filter(o=>o.kalemler.length);
     await taslakYaz();sipCiz();
-    sipde(sip.length?sip.length+' sipariş bulundu. Kontrol edip kaydet.':'Fotoğrafta sipariş okunamadı. Daha net bir fotoğraf dene.');
+    sipde(sip.length?sip.length+' sipariş bulundu. Kontrol edip kaydet.'+(j.yedek?' (Ana model yoğundu, yedek model okudu: daha dikkatli kontrol et.)':''):'Fotoğrafta sipariş okunamadı. Daha net bir fotoğraf dene.');
   }catch(e){sipde(agyok(e)?'Sunucuya ulaşılamadı. İnterneti kontrol edip "Tekrar oku"ya bas.':e.message==='IZIN'?'Sunucu izin vermedi. Firebase kurallarını güncelledin mi?':e.message)}
   finally{clearTimeout(zaman);clearInterval(saat);$('siptara').hidden=true;$('siptekrar').hidden=!sipFoto||sip.length>0;sipMesgul=false}
 }
