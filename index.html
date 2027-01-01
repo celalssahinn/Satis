@@ -178,7 +178,12 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 <div id="brand" hidden></div>
 <section id="menu"><h2 id="mbrand">CeSapp</h2><button type="button" id="gosale" class="big">🛒 Satış</button><button type="button" id="gostok" class="big">📦 Stok</button><button type="button" id="gosipmenu" class="big" hidden>🧾 Sipariş</button><button type="button" id="gomail" class="big" hidden>📧 Mail</button><button type="button" id="gofatura" class="big" hidden>📄 Fatura</button><button type="button" id="gokul" class="big" hidden>👤 Kullanıcılar</button><button type="button" id="tabset" class="big plain">⚙️ Ayarlar</button><button type="button" id="bguncelle" class="big plain">🔄 Veritabanını güncelle</button><p id="bdurum" role="status"></p><button type="button" id="gcikis" aria-label="Çıkış yap"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Çıkış</button></section>
 <nav class="pay" hidden><button type="button" id="gomenu" aria-label="Ana menü">☰</button><button id="tabpos" aria-pressed="true">Satış</button><button id="tabfiyat" aria-pressed="false">Fiyat gör</button><button id="tabhist" aria-pressed="false">Satışlar</button></nav>
-<section id="fmenu" hidden><button type="button" id="fm_geri">‹ Ana menü</button><h2>📄 Fatura</h2><button type="button" id="gogelen" class="big">📥 Gelen Ürün</button></section>
+<section id="fmenu" hidden><button type="button" id="fm_geri">‹ Ana menü</button><h2>📄 Fatura</h2><button type="button" id="gogelen" class="big">📥 Gelen Ürün</button><button type="button" id="gohfiyat" class="big">🏷️ Ürün Fiyat Ayarla</button></section>
+<section id="fhizli" hidden><button type="button" id="hf_geri">‹ Fatura</button><h2>🏷️ Ürün Fiyat Ayarla</h2>
+<div id="hfstrip" hidden style="height:170px;overflow:hidden"><video id="hfvideo" playsinline muted style="width:100%;height:100%;object-fit:cover"></video></div>
+<input id="hfkod" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="Barkod okut ya da yaz">
+<div id="hfalan" hidden><p><b id="hfad"></b></p><input id="hffiyat" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="Yeni fiyat, sonra Enter"><button type="button" id="hfiptal">Vazgeç</button></div>
+<p id="hfmsg" role="status"></p></section>
 <section id="fgelen" hidden><button type="button" id="fg_geri">‹ Fatura</button><h2>📥 Gelen Ürün</h2>
 <div id="fkayar" hidden><label for="fkey">Gemini API anahtarı</label><input id="fkey" type="password" autocomplete="off"><button type="button" id="fkaydet">Anahtarı kaydet</button><p id="fkmsg" role="status"></p></div>
 <label class="big wide">🧾 Ürün Faturası yükle<input id="fdosya" type="file" accept="application/pdf,image/*" multiple hidden></label>
@@ -820,7 +825,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='8.2', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='8.3', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -1290,7 +1295,7 @@ const YETKILER=[['pos','Satış ekranı',true],['fiyat','Fiyat gör',true],['his
 const AYARYETKI=[['a_kat','Kategoriler',true,'kpage','kopen'],['a_adr','Adresler',true,'adrpage','adropen'],['a_hizli','Hızlı satış',true,'fpage','fopen'],['a_tema','Tema',false,'tpage','topen'],['a_firma','Firma',false,'mpage','mopen'],['a_fis','Fiş düzeni ve yazıcı',false,'rpage','ropen'],['a_urun','Kayıtlı ürünler',true,'upage','uopen'],['a_terazi','Terazi barkodu',false,'zpage','zopen'],['a_etiket','Etiket düzeni',false,'lpage','lopen'],['a_db','Veritabanı',true,'dpage','dopen'],['a_log','Kullanıcı log',false,'logpage','logac']];
 const acikMi=(yetki,a)=>{const x=AYARYETKI.find(x=>x[0]===a);return(yetki?.[a]??(x?x[2]:false))===true};
 // Menü içindeki düğmeler. Kaydı olmayan eski kullanıcıda açık sayılır; üst yetki kapalıysa hepsi kapalıdır.
-const ALTYETKI={fatura:[['b_gelen','Gelen Ürün','gogelen'],['b_ffiyat','Fiyatları ayarla','gofayar']],stok:[['b_sayim','Sayım','gosayim'],['b_rapor','Sayım raporu','gorapor'],['b_urun','Ürünler','gourun']],siparis:[['b_sipal','Sipariş Al','gosiparis'],['b_siplist','Siparişler','gosiplist'],['b_sipdetay','Sipariş Detayları','gosipdetay']]};
+const ALTYETKI={fatura:[['b_gelen','Gelen Ürün','gogelen'],['b_hfiyat','Ürün Fiyat Ayarla','gohfiyat'],['b_ffiyat','Fiyatları ayarla','gofayar']],stok:[['b_sayim','Sayım','gosayim'],['b_rapor','Sayım raporu','gorapor'],['b_urun','Ürünler','gourun']],siparis:[['b_sipal','Sipariş Al','gosiparis'],['b_siplist','Siparişler','gosiplist'],['b_sipdetay','Sipariş Detayları','gosipdetay']]};
 const ALTLISTE=Object.entries(ALTYETKI).flatMap(([ust,l])=>l.map(x=>[...x,ust]));
 const TUMYETKI=[...YETKILER,...ALTLISTE.map(x=>[x[0],x[1],true]),...AYARYETKI];
 const altAcik=(yetki,a)=>yetki?.[ALTLISTE.find(x=>x[0]===a)[3]]===true&&yetki[a]!==false;
@@ -1307,7 +1312,7 @@ const yetkiyok=()=>say('Bu işlem için yetkin yok.');
 function tab(name){
   if(name!=='menu'&&!izin(name))return;
   document.body.classList.toggle('sale',name==='pos');panel(false);
-  ftKapat();$('fmenu').hidden=$('fgelen').hidden=$('ffiyat').hidden=true;$('mail').hidden=$('sipmenu').hidden=$('siparis').hidden=$('siparisler').hidden=$('sipdetaylar').hidden=true;$('menu').hidden=name!=='menu';document.title=name==='menu'?'menu':'Satış';document.querySelector('nav').hidden=name==='menu'||name==='set';$('brand').hidden=name==='menu'||!firm.name;
+  ftKapat();$('fhizli').hidden=$('fmenu').hidden=$('fgelen').hidden=$('ffiyat').hidden=true;$('mail').hidden=$('sipmenu').hidden=$('siparis').hidden=$('siparisler').hidden=$('sipdetaylar').hidden=true;$('menu').hidden=name!=='menu';document.title=name==='menu'?'menu':'Satış';document.querySelector('nav').hidden=name==='menu'||name==='set';$('brand').hidden=name==='menu'||!firm.name;
   for(const n of ['pos','fiyat','hist','set']){$(n).hidden=n!==name;$('tab'+n).setAttribute('aria-pressed',n===name)}
   $('mbrand').textContent=firm.name||'CeSapp';scrollTo(0,0);
   
@@ -1548,6 +1553,7 @@ window.geri=()=>{
   if($('sydlg').style.display!=='none'){hide('sydlg');return}
   if(!$('sayim').hidden||!$('rapor').hidden||!$('urunler').hidden){stshow('stok');return}
   if(!$('mail').hidden){tab('menu');return}
+  if(!$('fhizli').hidden){$('hf_geri').click();return}
   if(!$('ffiyat').hidden){$('ff_geri').click();return}
   if(!$('fgelen').hidden){$('fg_geri').click();return}
   if(!$('fmenu').hidden){tab('menu');return}
@@ -1882,7 +1888,7 @@ $('gosipmenu').onclick=()=>{if(!izin('siparis'))return yetkiyok();sipMenuAc();sc
 // ---- Fatura: gelen ürün ----
 let fkalem=[],ftoku=null,ftson='',ftz=0,fmesgul=false;
 const fde=t=>$('ftmsg').textContent=t;
-function ftKapat(){if(ftoku)ftoku.kapat();const s=$('ftstrip');if(s)s.hidden=true}
+function ftKapat(){hfKapat();if(ftoku)ftoku.kapat();const s=$('ftstrip');if(s)s.hidden=true}
 function fsayfa(id,ad){tab('menu');$('menu').hidden=true;$(id).hidden=false;document.title=ad;scrollTo(0,0)}
 $('gofatura').onclick=()=>{if(!izin('fatura'))return yetkiyok();fsayfa('fmenu','Fatura')};
 $('gogelen').onclick=()=>{if(!izin('b_gelen'))return yetkiyok();fsayfa('fgelen','Gelen Ürün');fciz();fkeyAc()};
@@ -1894,6 +1900,31 @@ $('fkaydet').onclick=async()=>{
   const v=$('fkey').value.trim();if(!v){$('fkmsg').textContent='Anahtarı yaz.';return}
   try{await vt('/faturaayar/gemini',(await jeton(aktif.rt)).idToken,'PUT',v);$('fkey').value='';$('fkmsg').textContent='Kaydedildi.'}catch(e){$('fkmsg').textContent='Kaydedilemedi: '+bhata(e)}
 };
+// ---- Fatura: barkod okut, fiyat yaz, Enter ----
+let hfoku=null,hfk='',hfson='',hfz=0;
+function hfKapat(){if(hfoku)hfoku.kapat();const s=$('hfstrip');if(s)s.hidden=true}
+async function hfBekle(){
+  hfk='';$('hfalan').hidden=true;$('hfkod').hidden=false;$('hfkod').value='';$('hfkod').focus();
+  $('hfstrip').hidden=false;hfoku=hfoku||new Okuyucu($('hfvideo'));
+  try{await hfoku.ac(k=>{if(k===hfson&&Date.now()-hfz<3000)return;hfKod(k)},hfKapat)}catch(e){hfKapat();$('hfmsg').textContent='Kamera açılamadı, barkodu yaz.'}
+}
+function hfKod(k){
+  if(hfk||$('fhizli').hidden)return;
+  k=String(k).trim();if(!products.has(k))k=ftemiz(k);
+  if(!products.has(k)){$('hfmsg').textContent='Ürün bulunamadı: '+k;$('hfkod').value='';return}
+  hfk=k;hfKapat();$('hfkod').hidden=true;$('hfalan').hidden=false;$('hfmsg').textContent='';
+  $('hfad').textContent=products.get(k)[0]+' · şu an '+tl(priceOf(k));$('hffiyat').value='';$('hffiyat').focus();
+}
+$('hfkod').onkeydown=e=>{if(e.key==='Enter'&&$('hfkod').value.trim()){e.preventDefault();hfKod($('hfkod').value)}};
+$('hffiyat').onkeydown=e=>{
+  if(e.key!=='Enter')return;e.preventDefault();
+  const v=num($('hffiyat').value);if(!hfk||!(v>0)){$('hfmsg').textContent='Geçerli bir fiyat yaz.';return}
+  prices.set(hfk,round(v));put('prices',[...prices]);stamp(hfk);quick();
+  $('hfmsg').textContent='✅ '+products.get(hfk)[0]+': '+tl(v);hfson=hfk;hfz=Date.now();hfBekle();
+};
+$('hfiptal').onclick=()=>{hfson=hfk;hfz=Date.now();$('hfmsg').textContent='';hfBekle()};
+$('gohfiyat').onclick=()=>{if(!izin('b_hfiyat')||!(aktif.y||izin('fiyatd')))return yetkiyok();fsayfa('fhizli','Ürün Fiyat Ayarla');$('hfmsg').textContent='';hfBekle()};
+$('hf_geri').onclick=$('gofatura').onclick;
 $('fm_geri').onclick=()=>tab('menu');$('fg_geri').onclick=$('gofatura').onclick;$('ff_geri').onclick=$('gogelen').onclick;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)ftKapat()});
 const ftemiz=k=>{k=String(k||'').replace(/\D/g,'');return k.length===14&&k[0]==='0'?k.slice(1):k};
