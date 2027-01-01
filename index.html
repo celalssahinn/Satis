@@ -782,7 +782,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='6.6', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='6.7', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -2085,6 +2085,17 @@ async function logAc(){
     for(const x of l){const d=el('div',undefined,'sips');d.append(el('b',x.mail),el('div','Giriş: '+zaman(x.giris)),el('div','Çıkış: '+zaman(x.cikis)));liste.append(d)}
   }catch(e){liste.textContent=e.message==='IZIN'?'İzin yok. Firebase kurallarını güncelle.':'Log alınamadı: '+bhata(e)}
 }
+// O an uygulamada olanlar: açık ve ekranda olan uygulama dakikada bir /durum altına haber verir.
+let djeton={rt:'',t:null,z:0};
+async function durumBildir(acik,rt=aktif?.rt){
+  if(!rt)return;
+  try{
+    if(djeton.rt!==rt||Date.now()-djeton.z>2700000)djeton={rt,t:await jeton(rt),z:Date.now()};
+    await vt('/durum/'+djeton.t.uid,djeton.t.idToken,'PUT',{acik,son:{'.sv':'timestamp'}});
+  }catch(e){}
+}
+setInterval(()=>{if(!document.hidden)durumBildir(true)},60000);
+document.addEventListener('visibilitychange',()=>durumBildir(!document.hidden));
 function oturumYaz(o,kalici){try{localStorage.removeItem('oturum2');sessionStorage.removeItem('oturum2');if(o)(kalici?localStorage:sessionStorage).setItem('oturum2',JSON.stringify(o))}catch(e){}}
 function yetki(a){
   aktif=a;
@@ -2105,7 +2116,7 @@ function yetki(a){
   $('bdurum').textContent=a.rol==='cevrimdisi'?'Çevrimdışı: yalnızca Satış ve Fiyat gör açık.':'';
   bulutZamanla();
   $('logac').hidden=!a.y;
-  if(cevrimici())kuyrukBosalt();
+  if(cevrimici()){kuyrukBosalt();durumBildir(true)}
   if(cevrimici())ayarEsitle().catch(e=>bdurum('Ayarlar alınamadı: '+bhata(e)));
 }
 function cikis(mesaj){
@@ -2316,20 +2327,23 @@ $('gform').onsubmit=async e=>{
 $('ggoster').onclick=()=>{const ac=$('gsifre').type==='password';$('gsifre').type=$('gsifre2').type=ac?'text':'password';$('ggoster').textContent=ac?'Gizle':'Göster';$('ggoster').setAttribute('aria-pressed',ac)};
 const ggizle=()=>{if($('gsifre').type==='text')$('ggoster').click()};
 $('gmarka').textContent=firm.name||'CeSapp';
-$('gcikis').onclick=()=>{logCikis();ggizle();$('gmarka').textContent=firm.name||'CeSapp';cikis();if($('gmail').value)$('gsifre').focus()};
+$('gcikis').onclick=()=>{logCikis();durumBildir(false);ggizle();$('gmarka').textContent=firm.name||'CeSapp';cikis();if($('gmail').value)$('gsifre').focus()};
 const yonetimIstek=async(yol,yontem,govde)=>vt('/kullanicilar'+yol,(await jeton(aktif.rt)).idToken,yontem,govde);
 const yhata=e=>e.message==='IZIN'?'Sunucu bu işleme izin vermedi.':fhata(e);
 async function kulciz(){
   const box=$('kullist');box.textContent='';box.append(el('p','Yükleniyor…','kbos'));
   try{kullanicilar=Object.entries(await yonetimIstek('')||{}).map(([uid,k])=>({uid,...k}))}
   catch(e){box.textContent='';box.append(el('p',yhata(e),'kbos'));return}
+  let durumlar={};try{durumlar=await vt('/durum',(await jeton(aktif.rt)).idToken)||{}}catch(e){if(e.message==='IZIN')bdurum('Aktiflik için Firebase kurallarını güncelle.')}
   box.textContent='';
   if(!kullanicilar.length){box.append(el('p','Henüz kullanıcı yok.','kbos'));return}
   for(const k of kullanicilar){
     const kart=el('div',undefined,'kkart'),bilgi=el('div'),alt=el('div',undefined,'kalt');
     bilgi.append(el('b',k.mail),el('small',TUMYETKI.filter(x=>yetkiAcik(k.yetki,x[0])).length+' / '+TUMYETKI.length+' yetki açık'));
     alt.append(btn('🔑 Yetki düzenle',()=>yetkiform(k),'kana'),btn('✏️ Düzenle',()=>kulform(k),'kiki'));
-    const durum=btn(k.aktif===true?'🟢 Aktif':'🔴 Pasif',()=>sure(k.mail+(k.aktif===true?' pasif yapılsın mı? Uygulamaya giremez.':' yeniden aktif yapılsın mı?'),async()=>{try{await yonetimIstek('/'+k.uid+'/aktif','PUT',k.aktif!==true);kulciz()}catch(e){bdurum(yhata(e))}}),'kdurum');
+    const d=durumlar[k.uid],icinde=k.aktif===true&&d?.acik===true&&Date.now()-d.son<150000;
+    const durum=el('span',k.aktif!==true?'⛔ Kapalı':icinde?'🟢 Aktif':'🔴 Pasif','kdurum');
+    if(!icinde&&d?.son)bilgi.append(el('small',' · Son görülme: '+zaman(d.son)));
     kart.append(el('span',k.mail[0].toLocaleUpperCase('tr'),'kharf'),bilgi,durum,alt);
     box.append(kart);
   }
@@ -2358,6 +2372,7 @@ function kulform(old){
   if(old){
     dlg(el('b','Kullanıcıyı düzenle','kbaslik'),el('small',old.mail,'kmail'),err,
       btn('Şifre yenileme e-postası gönder',async()=>{try{await firebase('sendOobCode',{requestType:'PASSWORD_RESET',email:old.mail});err.textContent='E-posta gönderildi.'}catch(e){err.textContent=yhata(e)}},'kana'),
+      btn(old.aktif===true?'Hesabı kapat (girişi engelle)':'Hesabı aç',()=>sure(old.mail+(old.aktif===true?' hesabı kapatılsın mı? Uygulamaya giremez.':' hesabı açılsın mı?'),async()=>{try{await yonetimIstek('/'+old.uid+'/aktif','PUT',old.aktif!==true);kulciz()}catch(e){bdurum(yhata(e))}}),'kiki'),
       btn('Kullanıcıyı sil',()=>sure(old.mail+' silinsin mi?',async()=>{try{await yonetimIstek('/'+old.uid,'DELETE');kulciz()}catch(e){kulform(old);bdurum(yhata(e))}}),'ksil'),
       btn('Vazgeç',()=>hide('sydlg'),'kiki'));
     return;
