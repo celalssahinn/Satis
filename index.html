@@ -804,7 +804,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='7.8', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='7.9', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -2152,11 +2152,19 @@ function adrsec(secili=''){
   const liste=el('div',''),err=el('p',''),alt=el('div','');
   liste.style.cssText='max-height:45vh;overflow:auto';
   alt.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px';
-  const ciz=()=>{liste.textContent='';for(const a of [...new Set([...(secili?[secili]:[]),...adrsirali()])])liste.append(btn((a===secili?'✓ ':'')+a,()=>{secili=a;err.textContent='';const y=liste.scrollTop;ciz();liste.scrollTop=y},a===secili?'wide main':'wide'))};
+  // Başlığın yanındaki arama: boşluk, tire ve Türkçe harf farkı gözetmeden yazdıkça süzer.
+  const ara=input('','Adres ara'),bas=el('div','');ara.type='search';ara.autocomplete='off';ara.enterKeyHint='search';
+  bas.style.cssText='display:flex;align-items:center;gap:10px;margin-bottom:8px';ara.style.cssText='flex:1;min-width:0;width:auto;margin:0';
+  bas.append(el('b','Adres seç'),ara);
+  const duz=a=>sade(a).replace(/ /g,'');
+  const ciz=()=>{liste.textContent='';const q=duz(ara.value),uyan=[...new Set([...(secili?[secili]:[]),...adrsirali()])].filter(a=>duz(a).includes(q));
+    if(q&&!uyan.length)liste.append(el('p','Adres bulunamadı.'));
+    for(const a of uyan)liste.append(btn((a===secili?'✓ ':'')+a,()=>{secili=a;err.textContent='';const y=liste.scrollTop;ciz();liste.scrollTop=y},a===secili?'wide main':'wide'))};
   const ode=tur=>()=>{if(!secili){err.textContent='Önce adres seç.';return}const v=secili;hide('sydlg');sure(tl(sum())+' · '+tur+' · Adres: '+v+'. Sipariş kaydedilsin mi?',()=>finish(tur,{address:v}),()=>adrsec(v))};
+  ara.oninput=()=>{ciz();liste.scrollTop=0};ara.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ara.blur()}};
   ciz();
   alt.append(btn('KART',ode('Kart'),'big'),btn('NAKİT',ode('Nakit'),'big'),btn('➕ Yeni adres',()=>adrform(null,v=>adrsec(v),()=>adrsec(secili))),btn('Vazgeç',()=>hide('sydlg')));
-  dlg(el('b','Adres seç'),liste,err,alt);
+  dlg(bas,liste,err,alt);
 }
 function adrform(old,sonra,geri,taslak){
   const i=input(taslak??old??'','Adres'),err=el('p','');i.maxLength=120;
