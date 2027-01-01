@@ -780,7 +780,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='6.3', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='6.4', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -1503,6 +1503,23 @@ function okunanKalem(okunan,m,guven,d){
   if(yeni!==okunan)k.okunan=okunan;
   return k;
 }
+// Bölümdeki adres satırı (A 2-5, B20 gibi ya da kayıtlı adres) ürün değil, siparişin adresidir.
+const adrsade=a=>(sade(a).match(/[a-z]+|\d+/g)||[]).join('-');
+function adresMi(metin){
+  const t=String(metin).trim(),k=adrsade(t);if(!k)return null;
+  const kayitli=adresler.find(a=>adrsade(a)===k);if(kayitli)return kayitli;
+  const m=t.match(/^([a-d])\s*[-.=\/:]?\s*(\d{1,3})(?:\s*[-.=\/:]\s*(\d{1,3}))?$/i);
+  return m?m[1].toUpperCase()+' '+m[2]+(m[3]?'-'+m[3]:''):null;
+}
+function siparisKur(o,i,d){
+  let adres=adresMi(o.customer||'');const kalemler=[];
+  for(const x of o.items||[]){
+    const a=adresMi(x.product_name||'');
+    if(a){adres=adres||a;continue}
+    kalemler.push(okunanKalem(String(x.product_name||''),x.quantity>0?round3(x.quantity):0,Number(x.confidence)||0,d));
+  }
+  return{musteri:adres||o.customer||'Müşteri '+(i+1),kalemler};
+}
 const taslakYaz=()=>idb('readwrite',st=>st.put({sip,sipFoto,sipFotoId},'siptaslak')).catch(()=>sipde('Taslak telefona kaydedilemedi.'));
 function sipCiz(){
   const kok=$('sipkart');kok.textContent='';
@@ -1633,7 +1650,7 @@ async function sipAnaliz(){
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||'Sunucu hatası '+r.status);
     const d=sozluk();
-    sip=(j.orders||[]).map((o,i)=>({musteri:o.customer||'Müşteri '+(i+1),kalemler:(o.items||[]).map(x=>okunanKalem(String(x.product_name||''),x.quantity>0?round3(x.quantity):0,Number(x.confidence)||0,d))})).filter(o=>o.kalemler.length);
+    sip=(j.orders||[]).map((o,i)=>siparisKur(o,i,d)).filter(o=>o.kalemler.length);
     await taslakYaz();sipCiz();
     sipde(sip.length?sip.length+' sipariş bulundu. Kontrol edip kaydet.':'Fotoğrafta sipariş okunamadı. Daha net bir fotoğraf dene.');
   }catch(e){sipde(agyok(e)?'Sunucuya ulaşılamadı. İnterneti kontrol edip "Tekrar oku"ya bas.':e.message==='IZIN'?'Sunucu izin vermedi. Firebase kurallarını güncelledin mi?':e.message)}
