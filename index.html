@@ -266,6 +266,7 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 </section>
 <div id="sydlg" hidden style="position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px"><div role="dialog" style="background:Canvas;color:CanvasText;border-radius:12px;padding:16px;width:100%;max-width:420px;max-height:90%;overflow:auto"><div id="sybody"></div></div></div>
 <section id="set" hidden>
+<button type="button" id="sbildirim" style="float:right;width:auto;font-weight:700;color:#fff;background:#d32f2f;border-radius:20px" hidden></button>
 <button type="button" id="sback">‹ Ana menü</button>
 <a id="apk" class="btn apk" href="satis.apk" download="satis.apk">Android uygulamasını indir (APK) · Sürüm <span id="apkver"></span> <span id="apkyeni" hidden>● Güncelle</span></a>
 <button type="button" id="kopen" class="wide nav"><span>🗂️ Kategoriler</span><span>›</span></button>
@@ -324,6 +325,7 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 </div>
 <button type="button" id="uopen" class="wide nav"><span>📦 Kayıtlı ürünler</span><span>›</span></button>
 <div id="upage" hidden>
+<button type="button" id="uistek" style="float:right;width:auto" hidden>İstekler</button>
 <button type="button" id="uback">‹ Ayarlar</button>
 <h2>Kayıtlı ürünler</h2>
 <input id="usearch" placeholder="Ürün adı veya barkod ara" autocomplete="off">
@@ -782,7 +784,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='6.7', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='6.8', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -902,7 +904,9 @@ $('new').onsubmit=e=>{
   e.preventDefault();
   const code=$('new').dataset.code, name=$('newname').value.trim(), price=num($('newprice').value);
   if(!name||!(price>=0)){say('Ad ve geçerli bir fiyat yaz.');return}
-  added.set(code,[name,price]);stamp(code);put('added',[...added]);products.set(code,[name,price]);save();count();add($('new').dataset.full||code);
+  const istek=!aktif?.y;
+  added.set(code,[name,price]);stamp(code);bsessiz=istek;put('added',[...added]);bsessiz=false;products.set(code,[name,price]);save();count();add($('new').dataset.full||code);
+  if(istek)urunIstekEkle(code,name,price);
 };
 $('manual').onsubmit=e=>{e.preventDefault();const v=$('code').value.trim();if(v){add(v);$('code').value='';$('hits').textContent=''}};
 $('code').oninput=()=>{
@@ -1245,6 +1249,7 @@ function setPage(page){
   $('logac').hidden=!!page||!aktif?.y;
   if(page==='fpage'){$('fmsg').textContent='';favList();favSearch()}
   scrollTo(0,0);
+  if(!page||page==='upage')bildirimYukle();else $('sbildirim').hidden=true;
   if(page==='kpage')klist();
   if(page==='adrpage'){adrciz();$('adristek').hidden=!aktif?.y;if(aktif?.y)istekYukle()}
 }
@@ -1926,6 +1931,61 @@ function adrform(old,sonra,geri,taslak){
   i.focus();
 }
 function adrciz(){const box=$('adrlist');box.textContent='';for(const a of adrsirali())box.append(btn(a,()=>adrform(a)))}
+// Ürün istekleri: /urunler/urunistek
+function urunIstekEkle(k,a,f){
+  put('urunistekkuyruk',[...get('urunistekkuyruk',[]),{id:Date.now()+'-'+Math.random().toString(36).slice(2,8),k,a,f,kim:aktif?.mail||'',z:Date.now()}]);
+  urunIstekGonder();
+}
+let urunIstekSurer=false,urunIstekler=[];
+async function urunIstekGonder(){
+  if(urunIstekSurer||!cevrimici()||aktif.y)return;
+  urunIstekSurer=true;
+  try{
+    for(let x;(x=get('urunistekkuyruk',[])[0]);){
+      const{id,...veri}=x;await bistek('/urunistek/'+id,'PUT',veri);
+      put('urunistekkuyruk',get('urunistekkuyruk',[]).filter(y=>y.id!==id));
+    }
+  }catch(e){bdurum('Ürün isteği gönderilemedi: '+bhata(e))}finally{urunIstekSurer=false}
+}
+// Ayarların sağ üstündeki bildirim ve Kayıtlı ürünlerdeki İstekler düğmesi (yalnızca yönetici).
+function istekIsaret(){
+  const n=istekler.length+urunIstekler.length;
+  $('sbildirim').textContent='🔔 '+n;$('sbildirim').setAttribute('aria-label',n+' bekleyen istek');
+  $('sbildirim').hidden=!aktif?.y||!n||!$('sback')||$('sback').hidden;
+  $('uistek').hidden=!aktif?.y;$('uistek').textContent='İstekler'+(urunIstekler.length?' ('+urunIstekler.length+')':'');
+}
+async function urunIstekYukle(){
+  try{urunIstekler=Object.entries(await bistek('/urunistek')||{}).map(([id,x])=>({id,...x}));istekIsaret();return true}catch(e){bdurum('İstekler alınamadı: '+bhata(e));return false}
+}
+async function bildirimYukle(){
+  istekIsaret();if(!aktif?.y||!cevrimici())return;
+  await urunIstekYukle();await istekYukle();istekIsaret();
+}
+async function urunIstekSil(x){
+  try{await bistek('/urunistek/'+x.id,'DELETE');urunIstekler=urunIstekler.filter(y=>y!==x);istekIsaret();urunIstekListe()}catch(e){hide('sydlg');say('İstek silinemedi: '+bhata(e))}
+}
+function urunIstekListe(){
+  const liste=el('div','');liste.style.cssText='max-height:55vh;overflow:auto';
+  for(const x of urunIstekler)liste.append(btn(x.a+' · '+tl(x.f)+' · '+x.k+(x.kim?' · '+x.kim:''),()=>urunIstekForm(x),'wide'));
+  dlg(el('b','Ürün istekleri'),urunIstekler.length?liste:el('p','Bekleyen istek yok.'),btn('Kapat',()=>hide('sydlg')));
+}
+function urunIstekForm(x){
+  const ad=input(x.a,'Ürün adı'),fiyat=input(fmt(x.f),'Fiyat','decimal'),err=el('p',''),var_=products.get(x.k);
+  dlg(el('b','Ürün isteği'),el('small','Barkod: '+x.k+(x.kim?' · '+x.kim:'')),...(var_?[el('p','Bu barkod listede var: '+var_[0]+' · '+tl(priceOf(x.k))+'. Onaylarsan değişir.')]:[]),ad,fiyat,err,
+    btn('Onayla ve ekle',()=>{
+      const a=ad.value.trim(),f=num(fiyat.value);
+      if(!a||!(f>=0)){err.textContent='Ad ve geçerli bir fiyat yaz.';return}
+      added.set(x.k,[a,f]);products.set(x.k,[a,f]);prices.delete(x.k);stamp(x.k);put('prices',[...prices]);put('added',[...added]);save();count();quick();
+      urunIstekSil(x);
+    },'wide main'),
+    btn('Reddet',()=>sure('“'+x.a+'” isteği silinsin mi?',()=>urunIstekSil(x),()=>urunIstekForm(x))),
+    btn('Geri',urunIstekListe));
+}
+$('uistek').onclick=async()=>{if(await urunIstekYukle())urunIstekListe();else say('İstekler alınamadı. İnternet ve veritabanı kurallarını kontrol et.')};
+$('sbildirim').onclick=()=>dlg(el('b','Bekleyen istekler'),
+  btn('📦 Ürün istekleri ('+urunIstekler.length+')',urunIstekListe,'wide'),
+  btn('📍 Adres istekleri ('+istekler.length+')',istekListe,'wide'),
+  btn('Kapat',()=>hide('sydlg')));
 // Adres istekleri: /urunler/adresistek
 function istekEkle(a){
   put('istekkuyruk',[...get('istekkuyruk',[]),{id:Date.now()+'-'+Math.random().toString(36).slice(2,8),a,kim:aktif?.mail||'',z:Date.now()}]);
@@ -1943,7 +2003,7 @@ async function istekGonder(){
   }catch(e){bdurum('Adres isteği gönderilemedi: '+bhata(e))}finally{istekSurer=false}
 }
 let istekler=[];
-const istekSayi=()=>$('adristek').textContent='İstekler'+(istekler.length?' ('+istekler.length+')':'');
+const istekSayi=()=>{$('adristek').textContent='İstekler'+(istekler.length?' ('+istekler.length+')':'');istekIsaret()};
 async function istekYukle(){
   try{istekler=Object.entries(await bistek('/adresistek')||{}).map(([id,x])=>({id,...x}));istekSayi();return true}catch(e){bdurum('İstekler alınamadı: '+bhata(e));return false}
 }
@@ -2180,7 +2240,7 @@ function yerelKoru(yerel,taban,sunucu){
 let ayarSira=Promise.resolve();
 function ayarEsitle(){const is=ayarSira.then(ayarEsitle_);ayarSira=is.catch(()=>{});return is}
 async function ayarEsitle_(){
-  await istekGonder();
+  await istekGonder();await urunIstekGonder();
   const ham=await bistek('/ayar'),sunucu=ham?JSON.parse(ham):null,yon=!!aktif.y;
   if(!sunucu&&!yon)return;
   const yerel=ayarYerel(),taban=ayarTaban(),son={};
