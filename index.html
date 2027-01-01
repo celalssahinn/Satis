@@ -803,7 +803,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='7.2', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='7.3', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -1041,6 +1041,48 @@ async function shareReceipt(sale,status){
     if(!downloads){status('Burada indirme kullanılamıyor.');return}
     await downloads.save({filename:name,data:await new Promise(ok=>c.toBlob(ok,'image/png'))});
   }catch(e){status('Fiş kaydedilemedi: '+(e.message||e.code))}
+}
+// Sipariş hazırlama çıktısı: fiyatsız, her satırda işaretleme kutusu.
+function siparisResmi(x){
+  const W=Number(receipt.width)||576,M=W>400?24:12,olcek=Number(receipt.size)||1,c=document.createElement('canvas'),g=c.getContext('2d'),satirlar=[];
+  const px=n=>Math.round(n*olcek),yazi=(n,k)=>(k?'700 ':'400 ')+n+'px sans-serif';
+  const ekle=(metin,boyut,kalin,kutu)=>{
+    const n=px(boyut),bas=M+(kutu?Math.round(n*1.4):0),sigan=W-M-bas;g.font=yazi(n,kalin);
+    let satir='',ilk=true;const koy=()=>{if(satir.trim())satirlar.push({t:satir.trim(),n,kalin,bas,kutu:kutu&&ilk});ilk=false;satir=''};
+    for(const p of String(metin).split(/(\s+)/).flatMap(w=>g.measureText(w).width>sigan?[...w]:[w])){
+      if(satir.trim()&&g.measureText(satir+p).width>sigan)koy();satir+=p}
+    koy();
+  };
+  if(firm.name)ekle(firm.name,28,true);
+  ekle('SİPARİŞ HAZIRLAMA',24,true);
+  ekle(x.musteri,40,true);
+  ekle(new Date(x.z).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}),22,false);
+  satirlar.push({cizgi:1});
+  for(const k of x.kalemler||[])ekle((k.m?qtxt(k.m)+' × ':'')+k.a,30,true,true);
+  satirlar.push({cizgi:1});
+  ekle((x.kalemler||[]).length+' kalem',22,false);
+  const h=r=>r.cizgi?24:Math.round(r.n*1.5);
+  c.width=W;c.height=satirlar.reduce((t,r)=>t+h(r),2*M);
+  g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.fillStyle=g.strokeStyle='#000';g.textBaseline='middle';g.lineWidth=2;
+  let y=M;
+  for(const r of satirlar){
+    const orta=y+h(r)/2;y+=h(r);
+    if(r.cizgi){g.fillRect(M,orta,W-2*M,2);continue}
+    if(r.kutu)g.strokeRect(M+1,orta-r.n/2,r.n,r.n);
+    g.font=yazi(r.n,r.kalin);g.fillText(r.t,r.bas,orta);
+  }
+  return c;
+}
+async function siparisYazdir(x,status){
+  const name='siparis-'+Date.now()+'.png';
+  try{
+    const c=siparisResmi(x);
+    if(window.Paylas){await pcBas(c,name,status);return}
+    if(ios&&pcAdres()){pcSayfa(c);return}
+    await ready;
+    if(!downloads){status('Burada indirme kullanılamıyor.');return}
+    await downloads.save({filename:name,data:await new Promise(ok=>c.toBlob(ok,'image/png'))});
+  }catch(e){status('Yazdırılamadı: '+(e.message||e.code))}
 }
 const ops={
   yazdir:()=>{close();if(!cart.length){say('Sepet boş. Ödenmiş satışın fişi Satışlar sekmesinde.');return}shareReceipt({time:Date.now(),items:cart,disc,total:sum()},say)},
@@ -1755,6 +1797,7 @@ async function sipListe(){
     for(const [id,s] of l){
       const kart=el('div',undefined,'sipk');
       kart.append(el('b',s.musteri+' · '+sltarih(s.z)),...(s.kalemler||[]).map(x=>el('p',(x.m?qtxt(x.m)+' × ':'')+x.a)),
+        ...(s.teslim?[]:[btn('🖨 Yazdır',()=>siparisYazdir(s,t=>$('slmsg').textContent=t),'wide')]),
         btn(s.teslim?'↩ Aktife geri al':'✅ Teslim edildi',async()=>{try{await vt('/siparisler/'+id,await sipToken(),'PATCH',{teslim:s.teslim?null:Date.now()});sipListe()}catch(e){$('slmsg').textContent='Kaydedilemedi: '+bhata(e)}},'wide main'),
         btn('Ayrıntı',()=>sipDetay(id)));
       kok.append(kart);
