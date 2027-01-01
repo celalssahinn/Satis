@@ -277,6 +277,13 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 <p id="gmsg" role="alert"></p>
 <button type="submit" id="ggir">Giriş yap</button>
 </div></form></div>
+<div id="bakim" role="alertdialog" aria-labelledby="bakimbaslik" hidden style="position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center">
+<div style="font-size:72px" aria-hidden="true">🛠️</div>
+<h2 id="bakimbaslik" style="margin:0;font-size:28px;color:var(--accent)">Sistem çalışması var</h2>
+<p style="margin:0">Uygulama şu an kullanıma kapalı. Lütfen daha sonra tekrar deneyin.</p>
+<button type="button" id="bakimdene" class="big" style="max-width:320px">Tekrar dene</button>
+<button type="button" id="bakimcikis" class="big plain" style="max-width:320px">Çıkış yap</button>
+</div>
 <section id="kul" hidden>
 <button type="button" id="kulback">‹ Ana menü</button>
 <h2 class="kust">👥 Kullanıcılar</h2>
@@ -311,6 +318,7 @@ nav.pay{grid-template-columns:48px repeat(3,minmax(0,1fr))}
 <div class="title"><b>Renk</b></div>
 <div id="colors" role="group" aria-label="Renk"><button type="button" value="turkuaz"><i></i>Turkuaz</button><button type="button" value="mavi"><i></i>Mavi</button><button type="button" value="gri"><i></i>Gri</button></div>
 </div>
+<button type="button" id="bakimbtn" class="wide nav" hidden></button>
 <button type="button" id="logac" class="wide nav" hidden><span>🕘 Kullanıcı log</span><span>›</span></button>
 <button type="button" id="mopen" class="wide nav"><span>🏪 Firma</span><span>›</span></button>
 <div id="mpage" hidden>
@@ -804,7 +812,7 @@ window.loadProducts=list=>{
 };
 window.productCount=()=>products.size;
 // satis.apk her değiştiğinde bu sürümü ve surum.json dosyasını da değiştir.
-const APK_SURUM='7.9', SITE='https://celalssahinn.github.io/Satis/';
+const APK_SURUM='8.0', SITE='https://celalssahinn.github.io/Satis/';
 let apkEski=false;
 const inen=()=>{try{return localStorage.getItem('apkSurum')}catch(e){return null}};
 const apkDurum=()=>{$('apkver').textContent=APK_SURUM;$('apkyeni').hidden=window.Android?!apkEski:!inen()||inen()===APK_SURUM};
@@ -1313,6 +1321,7 @@ function setPage(page){
   $('sback').hidden=!!page;
   for(const x of AYARYETKI)if(!izin(x[0]))$(x[4]).hidden=true;
   $('logac').hidden=!!page||!izin('a_log');
+  $('bakimbtn').hidden=!!page||!aktif?.y;
   if(page==='fpage'){$('fmsg').textContent='';favList();favSearch()}
   scrollTo(0,0);
   if(!page||page==='upage')bildirimYukle();else $('sbildirim').hidden=true;
@@ -1498,8 +1507,34 @@ $('report').onclick=async()=>{
   for(const x of sales)for(const i of x.items)lines.push([new Date(x.time).toLocaleString('tr-TR'),x.pay,x.customer||x.address||'',x.disc||0,i.code,i.name,String(i.qty).replace('.',','),dec(i.price),dec(i.price*i.qty*(1-(x.disc||0)/100))].map(q).join(';'));
   try{await downloads.save({filename:'satislar.csv',data:'\ufeff'+lines.join('\r\n')})}catch(e){$('rmsg').textContent='İndirilemedi: '+(e.message||e.code)}
 };
+// Bakım modu: /urunler/bakim doğruysa yönetici dışındaki herkes tam ekran uyarı görür. Yalnızca yönetici değiştirir.
+// Son bilinen durum telefonda tutulur; internet kesilse de kapalı kalır.
+function bakimUygula(){
+  const kapali=get('bakim',false)===true,ort=$('bakim'),goster=!!aktif&&!aktif.y&&kapali;
+  $('bakimbtn').textContent=kapali?'🔴 Uygulama kapalı — çevrimiçi yap':'🛠️ Uygulamayı çevrimdışı al';
+  $('bakimbtn').style.color=kapali?'#d9534f':'';
+  if(goster&&ort.hidden){hide('sydlg');$('confirm').hidden=true;tpkapa();sycamOff();tab('menu');document.activeElement?.blur()}
+  ort.hidden=!goster;
+}
+async function bakimKontrol(){
+  if(cevrimici())try{const v=await bistek('/bakim');put('bakim',v===true)}catch(e){}
+  bakimUygula();
+}
+$('bakimbtn').onclick=()=>{
+  if(!aktif?.y)return;
+  const kapat=get('bakim',false)!==true;
+  sure(kapat?'Uygulama çevrimdışı alınsın mı? Yönetici dışındaki herkes "Sistem çalışması var" ekranını görür.':'Uygulama yeniden kullanıma açılsın mı?',async()=>{
+    try{if(!cevrimici())throw new Error('İnternet gerekli.');await bistek('/bakim','PUT',kapat);put('bakim',kapat);bakimUygula()}
+    catch(e){dlg(el('p','Değiştirilemedi: '+bhata(e)),btn('Kapat',()=>hide('sydlg'),'wide main'))}
+  });
+};
+$('bakimdene').onclick=bakimKontrol;
+$('bakimcikis').onclick=()=>$('gcikis').click();
+setInterval(()=>{if(!document.hidden&&aktif)bakimKontrol()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aktif)bakimKontrol()});
 // Telefonun geri tuşu: önce açık pencereyi kapatır, sonra bir önceki ekrana döner.
 window.geri=()=>{
+  if(!$('bakim').hidden)return;
   if(!$('kul').hidden&&$('sydlg').style.display==='none'){kulshow(false);return}
   if($('toplu').style.display!=='none'){tpkapa();return}
   if($('sydlg').style.display!=='none'){hide('sydlg');return}
@@ -2457,6 +2492,8 @@ function yetki(a){
   $('bdurum').textContent=a.rol==='cevrimdisi'?'Çevrimdışı: yalnızca Satış ve Fiyat gör açık.':'';
   bulutZamanla();
   $('logac').hidden=!izin('a_log')||AYARYETKI.some(x=>!$(x[3]).hidden);
+  $('bakimbtn').hidden=!a.y||AYARYETKI.some(x=>x[0]!=='a_log'&&!$(x[3]).hidden);
+  bakimUygula();bakimKontrol();
   $('gomail').hidden=!izin('mail')&&!izin('iban');if(!$('mail').hidden&&!izin($('mesajsayfa').hidden?'iban':'mail'))tab('menu');
   if(cevrimici()){kuyrukBosalt();durumBildir(true);logNabiz()}
   if(cevrimici())ayarEsitle().catch(e=>bdurum('Ayarlar alınamadı: '+bhata(e)));
@@ -2464,7 +2501,7 @@ function yetki(a){
 function cikis(mesaj){
   $('mllist').textContent=$('mlmsg').textContent=$('mladres').value=$('ibanlist').textContent='';ibanlar=[];$('gomail').hidden=true;
   sip=[];sipFoto=sipFotoId=null;$('sipkart').textContent=$('siplist').textContent='';
-  oturumYaz(null);aktif=null;hide('sydlg');if(!$('kul').hidden)kulshow(false);tab('menu');
+  oturumYaz(null);aktif=null;$('bakim').hidden=true;hide('sydlg');if(!$('kul').hidden)kulshow(false);tab('menu');
   $('summary').hidden=$('report').hidden=$('gokul').hidden=$('bulut').hidden=true;
   $('ghatirla').checked=false;$('gsifre').value='';$('gmail').value=get('sonmail','');$('gmsg').textContent=mesaj||'';$('giris').style.display='flex';
 }
